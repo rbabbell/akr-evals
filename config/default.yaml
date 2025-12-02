@@ -1,0 +1,23 @@
+# AKR-Evals Default Configuration
+
+evaluation:
+  judge_model: "gpt-4o"
+  temperature: 0.0
+  concurrency: 10
+  timeout_seconds: 30
+
+thresholds:
+  min_accuracy: 3.0
+  min_completeness: 3.0
+  min_helpfulness: 3.0
+  max_latency_ms: 2000
+
+mock_akr:
+  default_mode: "good"  # good, degraded, broken
+  port: 8080
+
+database:
+  path: "data/akr-evals.duckdb"
+
+langfuse:
+  enabled: true

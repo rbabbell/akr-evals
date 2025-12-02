@@ -1,6 +1,9 @@
 # Local utilities and planning documents
 /local-utilities/
 
+# Claude Code configuration (agents and commands)
+/.claude/
+
 # Python
 __pycache__/
 *.py[cod]
@@ -36,7 +39,7 @@ venv.bak/
 
 # uv (Astral package manager)
 .uv/
-uv.lock
+# Note: uv.lock should be committed for reproducibility
 
 # pytest
 .pytest_cache/
