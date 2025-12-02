@@ -7,9 +7,9 @@ evaluation:
   timeout_seconds: 30
 
 thresholds:
-  min_accuracy: 3.0
-  min_completeness: 3.0
-  min_helpfulness: 3.0
+  min_accuracy: 0.7  # 0.0-1.0 scale (0.7 = 70% quality threshold)
+  min_completeness: 0.7
+  min_helpfulness: 0.7
   max_latency_ms: 2000
 
 mock_akr:
