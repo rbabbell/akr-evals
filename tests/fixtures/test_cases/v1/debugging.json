@@ -1,0 +1,32 @@
+[
+  {
+    "id": "dbg_001",
+    "category": "debugging",
+    "query": "Why is my service returning 500 errors in production?",
+    "expected_route": "search",
+    "expected_entities": ["500 error", "production", "debugging"],
+    "reference_answer": "500 errors in production typically indicate server-side issues. Check application logs for stack traces, review recent deployments, verify database connections, and ensure all environment variables are configured correctly. Use monitoring tools to identify error patterns and affected endpoints.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_002",
+    "category": "debugging",
+    "query": "How do I debug memory leaks in our Node.js application?",
+    "expected_route": "search",
+    "expected_entities": ["memory leak", "Node.js", "debugging", "performance"],
+    "reference_answer": "To debug memory leaks in Node.js, use heap snapshots with Chrome DevTools, analyze memory usage over time, check for unclosed event listeners and timers, review third-party library usage, and use tools like clinic.js or node-memwatch. Monitor heap size and garbage collection patterns.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_003",
+    "category": "debugging",
+    "query": "What tools are available for debugging production issues?",
+    "expected_route": "doc",
+    "expected_entities": ["debugging", "tools", "production", "monitoring"],
+    "reference_answer": "For production debugging, we use: Datadog for monitoring and logs, Sentry for error tracking, Grafana for metrics visualization, and Jaeger for distributed tracing. Access credentials are in 1Password. See DEBUG.md for detailed troubleshooting workflows and runbook procedures.",
+    "difficulty": "easy",
+    "metadata": {}
+  }
+]

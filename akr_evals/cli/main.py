@@ -7,6 +7,7 @@ from rich.console import Console
 from rich.table import Table
 
 from akr_evals.core.config import load_config
+from akr_evals.core.dataset import DatasetManager, DatasetNotFoundError
 
 __version__ = "0.1.0"
 
@@ -17,9 +18,12 @@ app = typer.Typer(
 )
 console = Console()
 
-# Create sub-command group for config
+# Create sub-command groups
 config_app = typer.Typer(help="Configuration management commands")
 app.add_typer(config_app, name="config")
+
+dataset_app = typer.Typer(help="Dataset management commands")
+app.add_typer(dataset_app, name="dataset")
 
 
 def version_callback(value: bool) -> None:
@@ -232,6 +236,156 @@ def config_validate(
 
     except Exception as e:
         console.print(f"\n[red]✗ Configuration error: {e}[/red]\n")
+        raise typer.Exit(1) from e
+
+
+@dataset_app.command("list")
+def dataset_list(
+    data_dir: Path = typer.Option(  # noqa: B008
+        "data/test_cases",
+        "--data-dir",
+        "-d",
+        help="Directory containing test datasets",
+    ),
+) -> None:
+    """List available dataset versions."""
+    try:
+        manager = DatasetManager(data_dir=data_dir)
+        versions = manager.list_versions()
+
+        if not versions:
+            console.print(
+                f"[yellow]No datasets found in {data_dir}[/yellow]\n"
+            )
+            return
+
+        console.print("\n[bold cyan]Available Datasets[/bold cyan]\n")
+
+        table = Table(show_header=True, header_style="bold magenta")
+        table.add_column("Version", style="cyan")
+        table.add_column("Status", style="green")
+
+        for version in versions:
+            # Check if dataset is valid
+            errors = manager.validate(version)
+            if not errors:
+                status = "[green]✓ Valid[/green]"
+            else:
+                status = f"[red]✗ {len(errors)} errors[/red]"
+            table.add_row(version, status)
+
+        console.print(table)
+        console.print()
+
+    except Exception as e:
+        console.print(f"[red]Error listing datasets: {e}[/red]")
+        raise typer.Exit(1) from e
+
+
+@dataset_app.command("info")
+def dataset_info(
+    version: str = typer.Argument(..., help="Dataset version (e.g., 'v1')"),
+    data_dir: Path = typer.Option(  # noqa: B008
+        "data/test_cases",
+        "--data-dir",
+        "-d",
+        help="Directory containing test datasets",
+    ),
+) -> None:
+    """Show information about a dataset version."""
+    try:
+        manager = DatasetManager(data_dir=data_dir)
+        info = manager.get_info(version)
+
+        console.print(f"\n[bold cyan]Dataset: {version}[/bold cyan]\n")
+
+        # Overview section
+        overview_table = Table(title="Overview", show_header=True, header_style="bold magenta")
+        overview_table.add_column("Property", style="cyan")
+        overview_table.add_column("Value", style="green")
+
+        overview_table.add_row("Version", info["version"])
+        overview_table.add_row("Created", info["created_at"])
+        overview_table.add_row("Description", info["description"])
+        overview_table.add_row("Generator Model", info["generator_model"])
+        overview_table.add_row("Total Test Cases", str(info["total_count"]))
+
+        console.print(overview_table)
+        console.print()
+
+        # Category breakdown
+        category_table = Table(
+            title="Test Cases by Category", show_header=True, header_style="bold magenta"
+        )
+        category_table.add_column("Category", style="cyan")
+        category_table.add_column("Count", style="green", justify="right")
+
+        for category, count in sorted(info["by_category"].items()):
+            if count > 0:
+                category_table.add_row(category.title(), str(count))
+
+        console.print(category_table)
+        console.print()
+
+        # Difficulty breakdown
+        difficulty_table = Table(
+            title="Test Cases by Difficulty", show_header=True, header_style="bold magenta"
+        )
+        difficulty_table.add_column("Difficulty", style="cyan")
+        difficulty_table.add_column("Count", style="green", justify="right")
+
+        for difficulty, count in sorted(info["by_difficulty"].items()):
+            if count > 0:
+                difficulty_table.add_row(difficulty.title(), str(count))
+
+        console.print(difficulty_table)
+        console.print()
+
+    except DatasetNotFoundError as e:
+        console.print(f"[red]Dataset not found: {e}[/red]")
+        raise typer.Exit(1) from e
+    except Exception as e:
+        console.print(f"[red]Error loading dataset info: {e}[/red]")
+        raise typer.Exit(1) from e
+
+
+@dataset_app.command("validate")
+def dataset_validate(
+    version: str = typer.Argument(..., help="Dataset version to validate (e.g., 'v1')"),
+    data_dir: Path = typer.Option(  # noqa: B008
+        "data/test_cases",
+        "--data-dir",
+        "-d",
+        help="Directory containing test datasets",
+    ),
+) -> None:
+    """Validate a dataset and report any errors."""
+    try:
+        manager = DatasetManager(data_dir=data_dir)
+
+        console.print(f"\n[bold cyan]Validating Dataset: {version}[/bold cyan]\n")
+
+        errors = manager.validate(version)
+
+        if not errors:
+            console.print("[green]✓ Dataset is valid![/green]\n")
+
+            # Show summary
+            info = manager.get_info(version)
+            console.print(f"[dim]Total test cases:[/dim] {info['total_count']}")
+            # Count categories with at least one test case
+            category_count = len([c for c, count in info["by_category"].items() if count > 0])
+            console.print(f"[dim]Categories:[/dim] {category_count}")
+            console.print()
+        else:
+            console.print(f"[red]✗ Found {len(errors)} validation errors:[/red]\n")
+            for i, error in enumerate(errors, 1):
+                console.print(f"  {i}. {error}")
+            console.print()
+            raise typer.Exit(1)
+
+    except Exception as e:
+        console.print(f"[red]Error validating dataset: {e}[/red]")
         raise typer.Exit(1) from e
 
 

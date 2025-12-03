@@ -1,0 +1,32 @@
+[
+  {
+    "id": "onb_001",
+    "category": "onboarding",
+    "query": "How do I set up my development environment for the project?",
+    "expected_route": "doc",
+    "expected_entities": ["setup", "environment", "development"],
+    "reference_answer": "To set up your development environment, first clone the repository, then install dependencies using `npm install`, and configure your environment variables in `.env` file. See the SETUP.md guide for detailed instructions.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "onb_002",
+    "category": "onboarding",
+    "query": "What is the code review process for this team?",
+    "expected_route": "doc",
+    "expected_entities": ["code review", "process", "pull request"],
+    "reference_answer": "Our code review process requires at least two approvals from team members before merging. Create a pull request with a clear description, ensure all tests pass, and address reviewer feedback promptly. See CONTRIBUTING.md for full guidelines.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "onb_003",
+    "category": "onboarding",
+    "query": "Where can I find the team's coding standards and best practices?",
+    "expected_route": "doc",
+    "expected_entities": ["coding standards", "best practices", "style guide"],
+    "reference_answer": "The team's coding standards are documented in STYLE_GUIDE.md in the repository root. We follow industry-standard practices including consistent naming conventions, proper error handling, and comprehensive testing. Key practices include writing self-documenting code and maintaining 80%+ test coverage.",
+    "difficulty": "medium",
+    "metadata": {}
+  }
+]
