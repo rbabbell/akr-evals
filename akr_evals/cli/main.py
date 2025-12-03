@@ -389,5 +389,127 @@ def dataset_validate(
         raise typer.Exit(1) from e
 
 
+@app.command("generate")
+def generate(
+    version: str = typer.Option(  # noqa: B008
+        ..., "--version", "-v", help="Dataset version to create (e.g., 'v1')"
+    ),
+    count: int = typer.Option(  # noqa: B008
+        60, "--count", "-c", help="Number of test cases per category"
+    ),
+    categories: list[str] = typer.Option(  # noqa: B008
+        None,
+        "--category",
+        help="Specific categories to generate (default: all)",
+    ),
+    model: str = typer.Option(  # noqa: B008
+        "gpt-4o", "--model", "-m", help="LLM model to use for generation"
+    ),
+    data_dir: Path = typer.Option(  # noqa: B008
+        "data/test_cases",
+        "--data-dir",
+        "-d",
+        help="Directory to save generated datasets",
+    ),
+) -> None:
+    """Generate synthetic test cases using LLM."""
+    import asyncio
+
+    from rich.progress import Progress, SpinnerColumn, TextColumn
+
+    from akr_evals.core.generator import TestCaseGenerator
+    from akr_evals.core.schemas import Category
+    from akr_evals.llm.client import LLMClient
+
+    # Check for API key
+    client = LLMClient(model=model)
+    if not client.check_api_key():
+        console.print(
+            "[red]Error: Required API key not found in environment.[/red]\n"
+        )
+        if model.startswith("gpt"):
+            console.print("Please set OPENAI_API_KEY environment variable.")
+        elif model.startswith("claude"):
+            console.print("Please set ANTHROPIC_API_KEY environment variable.")
+        raise typer.Exit(1)
+
+    # Determine which categories to generate
+    if categories:
+        try:
+            category_list = [Category(cat.lower()) for cat in categories]
+        except ValueError as e:
+            console.print(f"[red]Invalid category: {e}[/red]")
+            console.print(
+                f"Valid categories: {', '.join([c.value for c in Category])}"
+            )
+            raise typer.Exit(1) from e
+    else:
+        category_list = list(Category)
+
+    # Build counts dict
+    counts = dict.fromkeys(category_list, count)
+
+    # Create generator
+    generator = TestCaseGenerator(client=client, data_dir=data_dir)
+
+    console.print(f"\n[bold cyan]Generating Dataset: {version}[/bold cyan]\n")
+    console.print(f"[dim]Model:[/dim] {model}")
+    console.print(f"[dim]Categories:[/dim] {', '.join([c.value for c in category_list])}")
+    console.print(f"[dim]Count per category:[/dim] {count}")
+    console.print(f"[dim]Total test cases:[/dim] {len(category_list) * count}\n")
+
+    # Generate dataset with progress indicator
+    async def run_generation() -> None:
+        with Progress(
+            SpinnerColumn(),
+            TextColumn("[progress.description]{task.description}"),
+            console=console,
+        ) as progress:
+            progress.add_task(description="Generating test cases...", total=None)
+            return await generator.generate_dataset(version, counts)
+
+    try:
+        dataset = asyncio.run(run_generation())
+
+        # Display summary
+        console.print("[green]✓ Dataset generated successfully![/green]\n")
+
+        # Summary table
+        summary_table = Table(
+            title="Generation Summary", show_header=True, header_style="bold magenta"
+        )
+        summary_table.add_column("Metric", style="cyan")
+        summary_table.add_column("Value", style="green")
+
+        summary_table.add_row("Version", dataset.version)
+        summary_table.add_row("Total Test Cases", str(len(dataset)))
+        summary_table.add_row("Model Used", dataset.generator_model)
+        summary_table.add_row("Saved To", str(data_dir / version))
+
+        console.print(summary_table)
+        console.print()
+
+        # Category breakdown
+        cat_table = Table(
+            title="Test Cases by Category", show_header=True, header_style="bold magenta"
+        )
+        cat_table.add_column("Category", style="cyan")
+        cat_table.add_column("Count", style="green", justify="right")
+
+        for category, cases in dataset.by_category.items():
+            if cases:
+                cat_table.add_row(category.value.title(), str(len(cases)))
+
+        console.print(cat_table)
+        console.print()
+
+        console.print(f"[dim]View dataset: akr-evals dataset info {version}[/dim]")
+        console.print(f"[dim]Validate dataset: akr-evals dataset validate {version}[/dim]\n")
+
+    except Exception as e:
+        console.print(f"[red]Error generating dataset: {e}[/red]")
+        raise typer.Exit(1) from e
+
+
 if __name__ == "__main__":
     app()
