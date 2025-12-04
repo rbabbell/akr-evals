@@ -658,24 +658,30 @@ class TestErrorSanitization:
     @pytest.mark.asyncio
     async def test_error_sanitization_in_generate_structured(self):
         """Test that errors from generate_structured are sanitized."""
+        from unittest.mock import patch
+
         client = LLMClient()
-        client._client = Mock()
-        client._client.chat = Mock()
-        client._client.chat.completions = Mock()
-        client._client.chat.completions.create = AsyncMock(
-            side_effect=Exception(  # noqa: E501
-                "API key sk-abc123def456ghi789jkl012mno345pqr678stu901vwx234yz567 is invalid"
-            )
-        )
 
-        with pytest.raises(RuntimeError) as exc_info:
-            await client.generate_structured(
-                system_prompt="test",
-                user_prompt="test",
-                response_model=GeneratedTestCases,
+        # Mock get_instructor_client to return a mock client
+        with patch("akr_evals.llm.client.get_instructor_client") as mock_get_client:
+            mock_instructor_client = Mock()
+            mock_instructor_client.chat = Mock()
+            mock_instructor_client.chat.completions = Mock()
+            mock_instructor_client.chat.completions.create = AsyncMock(
+                side_effect=Exception(
+                    "API key sk-abc123def456ghi789jkl012mno345pqr678stu901vwx234yz567 is invalid"
+                )
             )
+            mock_get_client.return_value = mock_instructor_client
 
-        # Check the error message is sanitized
-        error_str = str(exc_info.value)
-        assert "sk-abc123def456ghi789jkl012mno345pqr678stu901vwx234yz567" not in error_str
-        assert "sk-***REDACTED***" in error_str
+            with pytest.raises(RuntimeError) as exc_info:
+                await client.generate_structured(
+                    system_prompt="test",
+                    user_prompt="test",
+                    response_model=GeneratedTestCases,
+                )
+
+            # Check the error message is sanitized
+            error_str = str(exc_info.value)
+            assert "sk-abc123def456ghi789jkl012mno345pqr678stu901vwx234yz567" not in error_str
+            assert "sk-***REDACTED***" in error_str
