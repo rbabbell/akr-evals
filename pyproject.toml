@@ -20,6 +20,10 @@ dependencies = [
     "duckdb>=1.1.0",
     "polars>=1.14.0",
     "pyarrow>=18.0.0",
+    "fastapi>=0.123.5",
+    "uvicorn>=0.38.0",
+    "httpx>=0.28.1",
+    "prometheus-client>=0.23.1",
 ]
 
 [project.scripts]

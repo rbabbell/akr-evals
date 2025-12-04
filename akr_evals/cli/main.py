@@ -25,6 +25,9 @@ app.add_typer(config_app, name="config")
 dataset_app = typer.Typer(help="Dataset management commands")
 app.add_typer(dataset_app, name="dataset")
 
+mock_app = typer.Typer(help="Mock AKR server commands")
+app.add_typer(mock_app, name="mock")
+
 
 def version_callback(value: bool) -> None:
     """Print version and exit."""
@@ -508,6 +511,66 @@ def generate(
 
     except Exception as e:
         console.print(f"[red]Error generating dataset: {e}[/red]")
+        raise typer.Exit(1) from e
+
+
+@mock_app.command("start")
+def mock_start(
+    mode: str = typer.Option(  # noqa: B008
+        "good",
+        "--mode",
+        "-m",
+        help="Quality mode (good/degraded/broken)",
+    ),
+    port: int = typer.Option(  # noqa: B008
+        8000,
+        "--port",
+        "-p",
+        help="Port to run server on",
+    ),
+    host: str = typer.Option(  # noqa: B008
+        "127.0.0.1",
+        "--host",
+        "-h",
+        help="Host to bind server to",
+    ),
+) -> None:
+    """Start mock AKR server for testing."""
+    try:
+        import uvicorn
+
+        from akr_evals.mock_akr.server import QualityMode, mock_server
+
+        # Validate and set mode
+        try:
+            quality_mode = QualityMode(mode.lower())
+            mock_server.set_mode(quality_mode)
+        except ValueError as e:
+            console.print(f"[red]Invalid mode: {mode}[/red]")
+            console.print(
+                f"Valid modes: {', '.join([m.value for m in QualityMode])}"
+            )
+            raise typer.Exit(1) from e
+
+        console.print("\n[bold cyan]Starting Mock AKR Server[/bold cyan]\n")
+        console.print(f"[dim]Mode:[/dim] {quality_mode.value}")
+        console.print(f"[dim]Host:[/dim] {host}")
+        console.print(f"[dim]Port:[/dim] {port}")
+        console.print(f"[dim]URL:[/dim] http://{host}:{port}\n")
+        console.print("[green]Press CTRL+C to stop the server[/green]\n")
+
+        # Start server
+        uvicorn.run(
+            "akr_evals.mock_akr.server:app",
+            host=host,
+            port=port,
+            log_level="info",
+        )
+
+    except KeyboardInterrupt:
+        console.print("\n[yellow]Server stopped by user[/yellow]")
+    except Exception as e:
+        console.print(f"[red]Error starting server: {e}[/red]")
         raise typer.Exit(1) from e
 
 
