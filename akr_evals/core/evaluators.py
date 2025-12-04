@@ -235,3 +235,98 @@ class EntityEvaluator(Evaluator):
             pattern = rf"(?<![a-z0-9]){escaped_word}(?![a-z0-9])"
 
         return bool(re.search(pattern, text))
+
+
+class LatencyEvaluator(Evaluator):
+    """Evaluator that checks if response latency is within acceptable bounds.
+
+    This evaluator measures whether the AKR response time meets performance requirements.
+    It provides a graduated scoring system where responses well under the threshold score
+    higher than those near the threshold.
+
+    Scoring:
+    - Pass if latency_ms <= max_latency_ms
+    - Score = max(0, 1 - (latency_ms / max_latency_ms)) capped at 1.0
+    - Faster responses (lower latency) get higher scores
+
+    Args:
+        max_latency_ms: Maximum acceptable latency in milliseconds (default: from config or 2000)
+
+    Example:
+        evaluator = LatencyEvaluator(max_latency_ms=2000)
+        result = await evaluator.evaluate(test_case, response)
+        if result.passed:
+            print(f"Response time: {response.latency_ms}ms (within {evaluator.max_latency_ms}ms)")
+    """
+
+    name = "latency"
+
+    def __init__(self, max_latency_ms: int | None = None) -> None:
+        """Initialize LatencyEvaluator.
+
+        Args:
+            max_latency_ms: Maximum acceptable latency in ms (default: from config or 2000)
+
+        Raises:
+            ValueError: If max_latency_ms is not positive
+        """
+        # Import here to avoid circular dependency
+        from akr_evals.core.config import load_config
+
+        if max_latency_ms is None:
+            # Load from config
+            config = load_config()
+            max_latency_ms = config.thresholds.max_latency_ms
+
+        if max_latency_ms <= 0:
+            raise ValueError(f"max_latency_ms must be positive, got {max_latency_ms}")
+
+        self.max_latency_ms = max_latency_ms
+
+    async def evaluate(
+        self,
+        test_case: TestCase,  # noqa: ARG002
+        response: AKRResponse,
+    ) -> EvaluatorResult:
+        """Check if response latency is within acceptable bounds.
+
+        Args:
+            test_case: Test case (not used for latency evaluation)
+            response: AKR response with latency_ms field
+
+        Returns:
+            EvaluatorResult with:
+            - passed=True if latency_ms <= max_latency_ms
+            - score based on how much faster than threshold (1.0 for instant, decreases linearly)
+            - details with actual latency, max threshold, and percentage used
+
+        Note:
+            latency_ms validation (non-negative) is handled by Pydantic schema (AKRResponse)
+        """
+        latency_ms = response.latency_ms
+        passed = latency_ms <= self.max_latency_ms
+
+        # Calculate score: 1.0 for instant response, decreases linearly to 0 at threshold
+        # Scores can go negative if over threshold, but we cap at 0
+        if latency_ms <= self.max_latency_ms:
+            # Under or at threshold: score from 1.0 (instant) to 0.0 (at threshold)
+            score = max(0.0, 1.0 - (latency_ms / self.max_latency_ms))
+        else:
+            # Over threshold: negative score capped at 0.0
+            score = 0.0
+
+        # Calculate percentage of threshold used
+        # SECURITY: Safe division since max_latency_ms is validated > 0 in __init__
+        # Cap percentage at reasonable max to prevent overflow in extremely slow responses
+        percentage_used = min((latency_ms / self.max_latency_ms) * 100, 999999.9)
+
+        return EvaluatorResult(
+            evaluator_name=self.name,
+            passed=passed,
+            score=score,
+            details={
+                "latency_ms": latency_ms,
+                "max_latency_ms": self.max_latency_ms,
+                "percentage_used": round(percentage_used, 1),
+            },
+        )

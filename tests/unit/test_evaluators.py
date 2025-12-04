@@ -2,7 +2,7 @@
 
 import pytest
 
-from akr_evals.core.evaluators import EntityEvaluator, Evaluator, RouteEvaluator
+from akr_evals.core.evaluators import EntityEvaluator, Evaluator, LatencyEvaluator, RouteEvaluator
 from akr_evals.core.schemas import (
     AKRResponse,
     Category,
@@ -534,3 +534,336 @@ class TestEntityEvaluator:
         assert result.passed is True
         assert result.score == 1.0
         assert "C++" in result.details["found"]
+
+
+class TestLatencyEvaluator:
+    """Tests for LatencyEvaluator implementation."""
+
+    @pytest.fixture
+    def sample_test_case(self) -> TestCase:
+        """Create a sample test case for latency testing."""
+        return TestCase(
+            id="onb_001",
+            category=Category.ONBOARDING,
+            query="How do I set up my environment?",
+            expected_route="doc",
+            expected_entities=["setup"],
+            reference_answer=(
+                "To set up your environment, follow the configuration guide in the documentation."
+            ),
+            difficulty=Difficulty.EASY,
+        )
+
+    def test_latency_evaluator_has_name(self) -> None:
+        """Verify LatencyEvaluator has correct name."""
+        evaluator = LatencyEvaluator(max_latency_ms=2000)
+        assert evaluator.name == "latency"
+
+    def test_latency_evaluator_custom_threshold(self) -> None:
+        """Verify LatencyEvaluator accepts custom threshold."""
+        evaluator = LatencyEvaluator(max_latency_ms=1500)
+        assert evaluator.max_latency_ms == 1500
+
+    def test_latency_evaluator_default_from_config(self) -> None:
+        """Verify LatencyEvaluator loads default from config."""
+        evaluator = LatencyEvaluator()  # No explicit threshold
+        # Should load from config (default is 2000ms)
+        assert evaluator.max_latency_ms == 2000
+
+    def test_latency_evaluator_invalid_threshold_zero(self) -> None:
+        """Verify LatencyEvaluator rejects zero threshold."""
+        with pytest.raises(ValueError, match="max_latency_ms must be positive"):
+            LatencyEvaluator(max_latency_ms=0)
+
+    def test_latency_evaluator_invalid_threshold_negative(self) -> None:
+        """Verify LatencyEvaluator rejects negative threshold."""
+        with pytest.raises(ValueError, match="max_latency_ms must be positive"):
+            LatencyEvaluator(max_latency_ms=-100)
+
+    @pytest.mark.asyncio
+    async def test_latency_evaluator_pass_fast_response(self, sample_test_case: TestCase) -> None:
+        """Test LatencyEvaluator passes with fast response."""
+        response = AKRResponse(
+            answer="Setup instructions are in the docs.",
+            route="doc",
+            confidence=0.95,
+            sources=["setup.md"],
+            latency_ms=500,  # Fast response
+        )
+
+        evaluator = LatencyEvaluator(max_latency_ms=2000)
+        result = await evaluator.evaluate(sample_test_case, response)
+
+        assert isinstance(result, EvaluatorResult)
+        assert result.evaluator_name == "latency"
+        assert result.passed is True
+        assert result.score == 0.75  # 1 - (500/2000) = 0.75
+        assert result.details["latency_ms"] == 500
+        assert result.details["max_latency_ms"] == 2000
+        assert result.details["percentage_used"] == 25.0
+
+    @pytest.mark.asyncio
+    async def test_latency_evaluator_pass_at_threshold(self, sample_test_case: TestCase) -> None:
+        """Test LatencyEvaluator passes exactly at threshold."""
+        response = AKRResponse(
+            answer="Setup instructions.",
+            route="doc",
+            confidence=0.9,
+            sources=["docs.md"],
+            latency_ms=2000,  # Exactly at threshold
+        )
+
+        evaluator = LatencyEvaluator(max_latency_ms=2000)
+        result = await evaluator.evaluate(sample_test_case, response)
+
+        assert result.passed is True
+        assert result.score == 0.0  # 1 - (2000/2000) = 0.0
+        assert result.details["latency_ms"] == 2000
+        assert result.details["percentage_used"] == 100.0
+
+    @pytest.mark.asyncio
+    async def test_latency_evaluator_fail_over_threshold(self, sample_test_case: TestCase) -> None:
+        """Test LatencyEvaluator fails when over threshold."""
+        response = AKRResponse(
+            answer="Slow response.",
+            route="doc",
+            confidence=0.85,
+            sources=["docs.md"],
+            latency_ms=2500,  # Over threshold
+        )
+
+        evaluator = LatencyEvaluator(max_latency_ms=2000)
+        result = await evaluator.evaluate(sample_test_case, response)
+
+        assert result.passed is False
+        assert result.score == 0.0  # Capped at 0 (would be negative)
+        assert result.details["latency_ms"] == 2500
+        assert result.details["max_latency_ms"] == 2000
+        assert result.details["percentage_used"] == 125.0
+
+    @pytest.mark.asyncio
+    async def test_latency_evaluator_instant_response(self, sample_test_case: TestCase) -> None:
+        """Test LatencyEvaluator gives perfect score for instant response."""
+        response = AKRResponse(
+            answer="Instant answer.",
+            route="doc",
+            confidence=1.0,
+            sources=["cache"],
+            latency_ms=0,  # Instant
+        )
+
+        evaluator = LatencyEvaluator(max_latency_ms=2000)
+        result = await evaluator.evaluate(sample_test_case, response)
+
+        assert result.passed is True
+        assert result.score == 1.0  # Perfect score
+        assert result.details["latency_ms"] == 0
+        assert result.details["percentage_used"] == 0.0
+
+    @pytest.mark.asyncio
+    async def test_latency_evaluator_score_linear_scaling(self, sample_test_case: TestCase) -> None:
+        """Test LatencyEvaluator score scales linearly with latency."""
+        evaluator = LatencyEvaluator(max_latency_ms=1000)
+
+        # Test various latencies
+        test_cases = [
+            (0, 1.0, True),  # Instant: score 1.0
+            (250, 0.75, True),  # 25%: score 0.75
+            (500, 0.5, True),  # 50%: score 0.5
+            (750, 0.25, True),  # 75%: score 0.25
+            (1000, 0.0, True),  # 100%: score 0.0, still passes
+            (1500, 0.0, False),  # 150%: score 0.0, fails
+            (2000, 0.0, False),  # 200%: score 0.0, fails
+        ]
+
+        for latency, expected_score, expected_pass in test_cases:
+            response = AKRResponse(
+                answer="Test",
+                route="doc",
+                confidence=0.9,
+                sources=["test"],
+                latency_ms=latency,
+            )
+            result = await evaluator.evaluate(sample_test_case, response)
+
+            assert result.passed == expected_pass, f"Failed for latency {latency}ms"
+            assert result.score == pytest.approx(expected_score, abs=0.01), (
+                f"Wrong score for latency {latency}ms"
+            )
+
+    @pytest.mark.asyncio
+    async def test_latency_evaluator_different_thresholds(self, sample_test_case: TestCase) -> None:
+        """Test LatencyEvaluator with different threshold values."""
+        response = AKRResponse(
+            answer="Test response",
+            route="doc",
+            confidence=0.9,
+            sources=["test.md"],
+            latency_ms=1500,
+        )
+
+        # Strict threshold: fails
+        strict_evaluator = LatencyEvaluator(max_latency_ms=1000)
+        result = await strict_evaluator.evaluate(sample_test_case, response)
+        assert result.passed is False
+        assert result.score == 0.0
+
+        # Moderate threshold: passes with low score
+        moderate_evaluator = LatencyEvaluator(max_latency_ms=2000)
+        result = await moderate_evaluator.evaluate(sample_test_case, response)
+        assert result.passed is True
+        assert result.score == 0.25  # 1 - (1500/2000)
+
+        # Lenient threshold: passes with high score
+        lenient_evaluator = LatencyEvaluator(max_latency_ms=3000)
+        result = await lenient_evaluator.evaluate(sample_test_case, response)
+        assert result.passed is True
+        assert result.score == 0.5  # 1 - (1500/3000)
+
+    @pytest.mark.asyncio
+    async def test_latency_evaluator_very_slow_response(self, sample_test_case: TestCase) -> None:
+        """Test LatencyEvaluator with extremely slow response."""
+        response = AKRResponse(
+            answer="Very slow response",
+            route="doc",
+            confidence=0.8,
+            sources=["docs.md"],
+            latency_ms=10000,  # 10 seconds
+        )
+
+        evaluator = LatencyEvaluator(max_latency_ms=2000)
+        result = await evaluator.evaluate(sample_test_case, response)
+
+        assert result.passed is False
+        assert result.score == 0.0
+        assert result.details["latency_ms"] == 10000
+        assert result.details["percentage_used"] == 500.0  # 500% of threshold
+
+    @pytest.mark.asyncio
+    async def test_latency_evaluator_edge_case_one_ms(self, sample_test_case: TestCase) -> None:
+        """Test LatencyEvaluator with very low threshold (1ms)."""
+        response = AKRResponse(
+            answer="Test",
+            route="doc",
+            confidence=0.9,
+            sources=["test"],
+            latency_ms=1,
+        )
+
+        evaluator = LatencyEvaluator(max_latency_ms=1)
+        result = await evaluator.evaluate(sample_test_case, response)
+
+        assert result.passed is True
+        assert result.score == 0.0  # 1 - (1/1) = 0.0
+        assert result.details["percentage_used"] == 100.0
+
+    @pytest.mark.asyncio
+    async def test_latency_evaluator_details_structure(self, sample_test_case: TestCase) -> None:
+        """Test LatencyEvaluator returns correct details structure."""
+        response = AKRResponse(
+            answer="Test",
+            route="doc",
+            confidence=0.9,
+            sources=["test.md"],
+            latency_ms=1234,
+        )
+
+        evaluator = LatencyEvaluator(max_latency_ms=2000)
+        result = await evaluator.evaluate(sample_test_case, response)
+
+        # Check details structure
+        assert "latency_ms" in result.details
+        assert "max_latency_ms" in result.details
+        assert "percentage_used" in result.details
+
+        # Check detail values
+        assert result.details["latency_ms"] == 1234
+        assert result.details["max_latency_ms"] == 2000
+        assert isinstance(result.details["percentage_used"], float)
+        assert result.details["percentage_used"] == pytest.approx(61.7, abs=0.1)
+
+    def test_latency_evaluator_security_negative_latency_rejected_by_pydantic(
+        self,
+    ) -> None:
+        """SECURITY: Test Pydantic rejects negative latency (invalid measurement)."""
+        from pydantic import ValidationError
+
+        # Attempt to create response with negative latency (should fail at Pydantic level)
+        with pytest.raises(ValidationError, match="greater than or equal to 0"):
+            AKRResponse(
+                answer="Test",
+                route="doc",
+                confidence=0.9,
+                sources=["test.md"],
+                latency_ms=-100,  # Negative latency (invalid) - caught by Pydantic
+            )
+
+    @pytest.mark.asyncio
+    async def test_latency_evaluator_security_extremely_large_latency(
+        self, sample_test_case: TestCase
+    ) -> None:
+        """SECURITY: Test LatencyEvaluator handles extremely large latency without overflow."""
+        # Test with very large latency value (e.g., 1 hour = 3,600,000ms)
+        response = AKRResponse(
+            answer="Extremely slow response",
+            route="doc",
+            confidence=0.5,
+            sources=["slow.md"],
+            latency_ms=3_600_000,  # 1 hour
+        )
+
+        evaluator = LatencyEvaluator(max_latency_ms=2000)
+        result = await evaluator.evaluate(sample_test_case, response)
+
+        # Should handle gracefully without overflow
+        assert result.passed is False
+        assert result.score == 0.0
+        assert result.details["latency_ms"] == 3_600_000
+        # Percentage should be capped to prevent overflow
+        assert result.details["percentage_used"] <= 999999.9
+        assert isinstance(result.details["percentage_used"], float)
+
+    @pytest.mark.asyncio
+    async def test_latency_evaluator_security_max_int_latency(
+        self, sample_test_case: TestCase
+    ) -> None:
+        """SECURITY: Test LatencyEvaluator handles maximum integer latency."""
+        import sys
+
+        # Test with maximum safe integer
+        response = AKRResponse(
+            answer="Test",
+            route="doc",
+            confidence=0.9,
+            sources=["test.md"],
+            latency_ms=sys.maxsize,  # Maximum integer value
+        )
+
+        evaluator = LatencyEvaluator(max_latency_ms=2000)
+        result = await evaluator.evaluate(sample_test_case, response)
+
+        # Should handle without crashing
+        assert result.passed is False
+        assert result.score == 0.0
+        # Percentage capped to prevent overflow
+        assert result.details["percentage_used"] == 999999.9
+
+    @pytest.mark.asyncio
+    async def test_latency_evaluator_zero_latency(self, sample_test_case: TestCase) -> None:
+        """Test LatencyEvaluator handles zero latency (cached response)."""
+        response = AKRResponse(
+            answer="Cached response",
+            route="doc",
+            confidence=1.0,
+            sources=["cache"],
+            latency_ms=0,  # Zero latency (instant/cached)
+        )
+
+        evaluator = LatencyEvaluator(max_latency_ms=2000)
+        result = await evaluator.evaluate(sample_test_case, response)
+
+        # Zero latency should be valid and give perfect score
+        assert result.passed is True
+        assert result.score == 1.0
+        assert result.details["latency_ms"] == 0
+        assert result.details["percentage_used"] == 0.0
