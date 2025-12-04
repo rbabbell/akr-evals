@@ -210,8 +210,7 @@ def config_validate(
         db_dir = db_path.parent
         if not db_dir.exists():
             warnings.append(
-                f"Database directory does not exist: {db_dir}. "
-                "It will be created on first run."
+                f"Database directory does not exist: {db_dir}. It will be created on first run."
             )
 
         # Print results
@@ -257,9 +256,7 @@ def dataset_list(
         versions = manager.list_versions()
 
         if not versions:
-            console.print(
-                f"[yellow]No datasets found in {data_dir}[/yellow]\n"
-            )
+            console.print(f"[yellow]No datasets found in {data_dir}[/yellow]\n")
             return
 
         console.print("\n[bold cyan]Available Datasets[/bold cyan]\n")
@@ -427,9 +424,7 @@ def generate(
     # Check for API key
     client = LLMClient(model=model)
     if not client.check_api_key():
-        console.print(
-            "[red]Error: Required API key not found in environment.[/red]\n"
-        )
+        console.print("[red]Error: Required API key not found in environment.[/red]\n")
         if model.startswith("gpt"):
             console.print("Please set OPENAI_API_KEY environment variable.")
         elif model.startswith("claude"):
@@ -442,9 +437,7 @@ def generate(
             category_list = [Category(cat.lower()) for cat in categories]
         except ValueError as e:
             console.print(f"[red]Invalid category: {e}[/red]")
-            console.print(
-                f"Valid categories: {', '.join([c.value for c in Category])}"
-            )
+            console.print(f"Valid categories: {', '.join([c.value for c in Category])}")
             raise typer.Exit(1) from e
     else:
         category_list = list(Category)
@@ -547,9 +540,7 @@ def mock_start(
             mock_server.set_mode(quality_mode)
         except ValueError as e:
             console.print(f"[red]Invalid mode: {mode}[/red]")
-            console.print(
-                f"Valid modes: {', '.join([m.value for m in QualityMode])}"
-            )
+            console.print(f"Valid modes: {', '.join([m.value for m in QualityMode])}")
             raise typer.Exit(1) from e
 
         console.print("\n[bold cyan]Starting Mock AKR Server[/bold cyan]\n")

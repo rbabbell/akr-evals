@@ -62,9 +62,7 @@ class DatasetManager:
         version_dir = self.data_dir / version
 
         if not version_dir.exists():
-            raise DatasetNotFoundError(
-                f"Dataset version '{version}' not found at {version_dir}"
-            )
+            raise DatasetNotFoundError(f"Dataset version '{version}' not found at {version_dir}")
 
         # Load metadata
         metadata_path = version_dir / "metadata.json"
@@ -77,9 +75,7 @@ class DatasetManager:
             with metadata_path.open("r") as f:
                 metadata = json.load(f)
         except json.JSONDecodeError as e:
-            raise DatasetValidationError(
-                f"metadata.json: Invalid JSON - {str(e)}"
-            ) from e
+            raise DatasetValidationError(f"metadata.json: Invalid JSON - {str(e)}") from e
 
         # Load test cases from each category file
         all_test_cases: list[TestCase] = []
@@ -108,9 +104,7 @@ class DatasetManager:
                         test_case = TestCase(**test_case_data)
                         all_test_cases.append(test_case)
                     except Exception as e:
-                        errors.append(
-                            f"{category.value}.json[{idx}]: Validation failed - {str(e)}"
-                        )
+                        errors.append(f"{category.value}.json[{idx}]: Validation failed - {str(e)}")
 
             except json.JSONDecodeError as e:
                 errors.append(f"{category.value}.json: JSON decode error - {str(e)}")
@@ -119,8 +113,7 @@ class DatasetManager:
 
         if errors:
             raise DatasetValidationError(
-                f"Dataset '{version}' has {len(errors)} validation errors:\n"
-                + "\n".join(errors)
+                f"Dataset '{version}' has {len(errors)} validation errors:\n" + "\n".join(errors)
             )
 
         # Create TestDataset
@@ -142,9 +135,7 @@ class DatasetManager:
             return []
 
         versions = [
-            d.name
-            for d in self.data_dir.iterdir()
-            if d.is_dir() and not d.name.startswith(".")
+            d.name for d in self.data_dir.iterdir() if d.is_dir() and not d.name.startswith(".")
         ]
         return sorted(versions)
 
@@ -198,9 +189,7 @@ class DatasetManager:
                     try:
                         datetime.fromisoformat(metadata["created_at"])
                     except ValueError as e:
-                        errors.append(
-                            f"metadata.json: Invalid created_at format - {str(e)}"
-                        )
+                        errors.append(f"metadata.json: Invalid created_at format - {str(e)}")
 
             except json.JSONDecodeError as e:
                 errors.append(f"metadata.json: JSON decode error - {str(e)}")
@@ -232,9 +221,7 @@ class DatasetManager:
                         TestCase(**test_case_data)
                         test_case_count += 1
                     except Exception as e:
-                        errors.append(
-                            f"{category.value}.json[{idx}]: Validation failed - {str(e)}"
-                        )
+                        errors.append(f"{category.value}.json[{idx}]: Validation failed - {str(e)}")
 
             except json.JSONDecodeError as e:
                 errors.append(f"{category.value}.json: JSON decode error - {str(e)}")
@@ -266,9 +253,7 @@ class DatasetManager:
 
         # Calculate statistics
         by_category = dataset.by_category
-        category_stats = {
-            category.value: len(cases) for category, cases in by_category.items()
-        }
+        category_stats = {category.value: len(cases) for category, cases in by_category.items()}
 
         # Calculate difficulty distribution
         difficulty_stats = {"easy": 0, "medium": 0, "hard": 0}

@@ -32,9 +32,7 @@ class ValidationResult(BaseModel):
 class GeneratedTestCases(BaseModel):
     """Pydantic model for batch test case generation from LLM."""
 
-    test_cases: list[dict[str, Any]] = Field(
-        ..., description="List of generated test cases"
-    )
+    test_cases: list[dict[str, Any]] = Field(..., description="List of generated test cases")
 
 
 class TestCaseGenerator:
@@ -126,9 +124,7 @@ class TestCaseGenerator:
                     continue
 
             if len(test_cases) < count * 0.8:  # Less than 80% success rate
-                raise GenerationError(
-                    f"Only generated {len(test_cases)}/{count} valid test cases"
-                )
+                raise GenerationError(f"Only generated {len(test_cases)}/{count} valid test cases")
 
             return test_cases
 
@@ -157,17 +153,12 @@ class TestCaseGenerator:
         # Create semaphore for concurrency control
         semaphore = asyncio.Semaphore(concurrency)
 
-        async def generate_with_semaphore(
-            cat: Category, count: int
-        ) -> list[TestCase]:
+        async def generate_with_semaphore(cat: Category, count: int) -> list[TestCase]:
             async with semaphore:
                 return await self.generate_batch(cat, count)
 
         # Generate all categories in parallel
-        tasks = [
-            generate_with_semaphore(category, count)
-            for category, count in counts.items()
-        ]
+        tasks = [generate_with_semaphore(category, count) for category, count in counts.items()]
 
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
@@ -208,9 +199,7 @@ class TestCaseGenerator:
 
         # Double-check the resolved path is still within data_dir
         if not version_dir.resolve().is_relative_to(self.data_dir.resolve()):
-            raise ValueError(
-                f"Path traversal detected: '{dataset.version}' escapes data directory"
-            )
+            raise ValueError(f"Path traversal detected: '{dataset.version}' escapes data directory")
 
         version_dir.mkdir(parents=True, exist_ok=True)
 
@@ -256,8 +245,7 @@ class TestCaseGenerator:
         valid_routes = {"doc", "search", "expert", "jira", "code"}
         if test_case.expected_route not in valid_routes:
             errors.append(
-                f"Invalid route '{test_case.expected_route}' "
-                f"(must be one of {valid_routes})"
+                f"Invalid route '{test_case.expected_route}' (must be one of {valid_routes})"
             )
 
         # Check entities are present
@@ -342,15 +330,11 @@ Generate {count} test cases now:"""
         """
         # Check for path traversal
         if ".." in component:
-            raise ValueError(
-                f"Path traversal detected in '{component}': contains '..'"
-            )
+            raise ValueError(f"Path traversal detected in '{component}': contains '..'")
 
         # Check for path separators
         if "/" in component or "\\" in component:
-            raise ValueError(
-                f"Path separator detected in '{component}': contains '/' or '\\'"
-            )
+            raise ValueError(f"Path separator detected in '{component}': contains '/' or '\\'")
 
         # Check if it's an absolute path
         if Path(component).is_absolute():
@@ -366,9 +350,7 @@ Generate {count} test cases now:"""
 
         # Check length (reasonable limit to prevent DoS)
         if len(component) > 255:
-            raise ValueError(
-                f"Path component too long: {len(component)} chars (max 255)"
-            )
+            raise ValueError(f"Path component too long: {len(component)} chars (max 255)")
 
         return component
 
@@ -393,8 +375,6 @@ Generate {count} test cases now:"""
             dangerous_roots = ["/etc", "/sys", "/proc", "/boot", "/root"]
             path_str = str(path)
             if any(path_str.startswith(root) for root in dangerous_roots):
-                raise ValueError(
-                    f"Cannot use system directory as data_dir: '{path_str}'"
-                )
+                raise ValueError(f"Cannot use system directory as data_dir: '{path_str}'")
 
         return path.resolve()

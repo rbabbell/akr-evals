@@ -240,9 +240,7 @@ class TestValidate:
         errors = dataset_manager.validate("v1")
         assert errors == []
 
-    def test_validate_nonexistent_dataset(
-        self, dataset_manager: DatasetManager
-    ) -> None:
+    def test_validate_nonexistent_dataset(self, dataset_manager: DatasetManager) -> None:
         """Test validating non-existent dataset."""
         errors = dataset_manager.validate("v999")
         assert len(errors) == 1
@@ -358,18 +356,14 @@ class TestGetInfo:
         assert "by_category" in info
         assert "by_difficulty" in info
 
-    def test_get_info_category_breakdown(
-        self, dataset_manager: DatasetManager
-    ) -> None:
+    def test_get_info_category_breakdown(self, dataset_manager: DatasetManager) -> None:
         """Test that get_info returns category breakdown."""
         info = dataset_manager.get_info("v1")
 
         assert info["by_category"]["onboarding"] == 3
         assert info["by_category"]["debugging"] == 3
 
-    def test_get_info_difficulty_breakdown(
-        self, dataset_manager: DatasetManager
-    ) -> None:
+    def test_get_info_difficulty_breakdown(self, dataset_manager: DatasetManager) -> None:
         """Test that get_info returns difficulty breakdown."""
         info = dataset_manager.get_info("v1")
 
@@ -380,9 +374,7 @@ class TestGetInfo:
         total_difficulty = sum(info["by_difficulty"].values())
         assert total_difficulty == 6
 
-    def test_get_info_nonexistent_dataset(
-        self, dataset_manager: DatasetManager
-    ) -> None:
+    def test_get_info_nonexistent_dataset(self, dataset_manager: DatasetManager) -> None:
         """Test getting info for non-existent dataset."""
         with pytest.raises(DatasetNotFoundError):
             dataset_manager.get_info("v999")
@@ -613,9 +605,7 @@ class TestAdditionalEdgeCases:
                 "query": "test query with sufficient length to pass validation",
                 "expected_route": "doc",
                 "expected_entities": [],
-                "reference_answer": (
-                    "test answer with sufficient length to pass validation"
-                ),
+                "reference_answer": ("test answer with sufficient length to pass validation"),
                 "difficulty": "easy",
                 "metadata": {},
             }

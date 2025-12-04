@@ -329,9 +329,7 @@ evaluation:
         settings = load_config(missing_file)
         assert settings.evaluation.judge_model == "gpt-4o"
 
-    def test_load_with_env_overrides(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_load_with_env_overrides(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         """Test environment variables override config file."""
         yaml_content = """
 evaluation:
@@ -418,9 +416,7 @@ anthropic_api_key: "sk-anthropic-yaml-ignored"
         # Other config should load normally
         assert settings.evaluation.judge_model == "gpt-4o"
 
-    def test_api_keys_only_from_env(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_api_keys_only_from_env(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         """SECURITY: Test API keys only load from environment, not YAML."""
         yaml_content = """
 openai_api_key: "sk-yaml-ignored"
@@ -473,9 +469,7 @@ evaluation:
         config = DatabaseConfig(path=special_path)
         assert config.path == special_path
 
-    def test_env_var_with_three_levels_ignored(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_env_var_with_three_levels_ignored(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Test 3+ level env vars are safely ignored."""
         # Set a 3-level env var
         monkeypatch.setenv("AKR_EVALS_A__B__C", "should-be-ignored")

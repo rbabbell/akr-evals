@@ -65,7 +65,6 @@ Examples: development environment, SSH access, coding standards, test suite, git
 - Easy: Standard setup questions with well-documented answers
 - Medium: Multi-step processes, tool-specific configurations
 - Hard: Complex environment issues, non-standard setups, integration questions""",
-
     Category.DEBUGGING: """**Category: Debugging**
 
 Generate test cases for engineers actively debugging issues in production or development environments. These are time-sensitive questions about errors, failures, and unexpected behavior.
@@ -101,7 +100,6 @@ Examples: connection pool, timeout, cache, memory leak, stack trace, error handl
 - Easy: Common errors with documented solutions
 - Medium: Errors requiring investigation of logs/metrics
 - Hard: Complex issues involving multiple services, race conditions, edge cases""",
-
     Category.ARCHITECTURE: """**Category: Architecture**
 
 Generate test cases for engineers making architectural decisions, understanding system design, or proposing new features. These are strategic questions about system structure, design patterns, and technical choices.
@@ -137,7 +135,6 @@ Examples: microservices, event streaming, authentication, SSO, message queue, ar
 - Easy: Understanding existing documented architectures
 - Medium: Comparing technology options, understanding complex flows
 - Hard: Designing new systems, evaluating major architectural changes""",
-
     Category.INCIDENTS: """**Category: Incidents**
 
 Generate test cases for engineers responding to production incidents, outages, or critical issues. These are urgent, high-stakes questions during active incidents or postmortems.
@@ -173,7 +170,6 @@ Examples: incident response, runbook, escalation, failover, rollback, postmortem
 - Easy: Following established runbooks for known incident types
 - Medium: Diagnosing and mitigating unfamiliar issues
 - Hard: Novel incidents, cascading failures, complex system interactions""",
-
     Category.POLICY: """**Category: Policy**
 
 Generate test cases for engineers asking about company policies, compliance requirements, security standards, and operational procedures. These are about rules, guidelines, and governance.
@@ -208,7 +204,7 @@ Examples: security policy, compliance, GDPR, PII, code review, approval process,
 **Difficulty Levels:**
 - Easy: Well-documented standard policies
 - Medium: Interpreting policies for specific situations
-- Hard: Complex compliance scenarios, policy conflicts, exception handling"""
+- Hard: Complex compliance scenarios, policy conflicts, exception handling""",
 }
 
 # Validation: Ensure all categories have prompts
