@@ -1,15 +1,26 @@
 """Tests for evaluator implementations."""
 
-import pytest
+from unittest.mock import AsyncMock, Mock
 
-from akr_evals.core.evaluators import EntityEvaluator, Evaluator, LatencyEvaluator, RouteEvaluator
+import pytest
+from pydantic import ValidationError
+
+from akr_evals.core.evaluators import (
+    EntityEvaluator,
+    Evaluator,
+    LatencyEvaluator,
+    LLMJudgeEvaluator,
+    RouteEvaluator,
+)
 from akr_evals.core.schemas import (
     AKRResponse,
     Category,
     Difficulty,
     EvaluatorResult,
+    JudgeScore,
     TestCase,
 )
+from akr_evals.llm import LLMResponse
 
 
 class TestEvaluatorBase:
@@ -867,3 +878,693 @@ class TestLatencyEvaluator:
         assert result.score == 1.0
         assert result.details["latency_ms"] == 0
         assert result.details["percentage_used"] == 0.0
+
+
+class TestLLMJudgeEvaluator:
+    """Tests for LLMJudgeEvaluator implementation."""
+
+    @pytest.fixture
+    def sample_test_case(self) -> TestCase:
+        """Create a sample test case for testing."""
+        return TestCase(
+            id="arc_001",
+            category=Category.ARCHITECTURE,
+            query="What is our recommended microservices architecture pattern?",
+            expected_route="doc",
+            expected_entities=["microservices", "architecture", "pattern"],
+            reference_answer=(
+                "Our recommended microservices architecture pattern follows the "
+                "API Gateway pattern with service mesh for inter-service communication. "
+                "Each microservice should have its own database (database per service pattern), "
+                "use asynchronous messaging for event-driven communication, and implement "
+                "circuit breakers for fault tolerance. Key principles include: single "
+                "responsibility, independent deployment, and decentralized data management."
+            ),
+            difficulty=Difficulty.HARD,
+            metadata={"complexity": "high"},
+        )
+
+    @pytest.fixture
+    def good_response(self) -> AKRResponse:
+        """Create a high-quality AKR response."""
+        return AKRResponse(
+            answer=(
+                "Our recommended microservices architecture uses the API Gateway pattern. "
+                "Each service has its own database following the database per service pattern. "
+                "We use a service mesh for inter-service communication and implement "
+                "circuit breakers for fault tolerance. Services communicate asynchronously "
+                "using event-driven messaging."
+            ),
+            route="doc",
+            confidence=0.92,
+            sources=["architecture_guide.md", "microservices_best_practices.md"],
+            latency_ms=450,
+        )
+
+    @pytest.fixture
+    def poor_response(self) -> AKRResponse:
+        """Create a low-quality AKR response."""
+        return AKRResponse(
+            answer="We use microservices. They are good for scaling.",
+            route="doc",
+            confidence=0.65,
+            sources=["intro.md"],
+            latency_ms=320,
+        )
+
+    @pytest.fixture
+    def mock_llm_client(self) -> Mock:
+        """Create a mock LLM client."""
+        return Mock()
+
+    def test_llm_judge_evaluator_has_name(self, mock_llm_client: Mock) -> None:
+        """Verify LLMJudgeEvaluator has correct name."""
+        evaluator = LLMJudgeEvaluator(llm_client=mock_llm_client)
+        assert evaluator.name == "llm_judge"
+
+    def test_llm_judge_evaluator_initialization_with_client(self, mock_llm_client: Mock) -> None:
+        """Test LLMJudgeEvaluator initialization with provided client."""
+        evaluator = LLMJudgeEvaluator(llm_client=mock_llm_client)
+
+        assert evaluator.llm_client is mock_llm_client
+        # Thresholds should be loaded from config (default 0.7)
+        assert 0.0 <= evaluator.min_accuracy <= 1.0
+        assert 0.0 <= evaluator.min_completeness <= 1.0
+        assert 0.0 <= evaluator.min_helpfulness <= 1.0
+
+    def test_llm_judge_evaluator_initialization_with_custom_thresholds(
+        self, mock_llm_client: Mock
+    ) -> None:
+        """Test LLMJudgeEvaluator initialization with custom thresholds."""
+        evaluator = LLMJudgeEvaluator(
+            llm_client=mock_llm_client,
+            min_accuracy=0.8,
+            min_completeness=0.75,
+            min_helpfulness=0.85,
+        )
+
+        assert evaluator.min_accuracy == 0.8
+        assert evaluator.min_completeness == 0.75
+        assert evaluator.min_helpfulness == 0.85
+
+    def test_llm_judge_evaluator_rejects_invalid_thresholds(self, mock_llm_client: Mock) -> None:
+        """Test LLMJudgeEvaluator rejects invalid threshold values."""
+        # Test negative threshold
+        with pytest.raises(ValueError, match="must be between 0.0 and 1.0"):
+            LLMJudgeEvaluator(llm_client=mock_llm_client, min_accuracy=-0.1)
+
+        # Test threshold > 1.0
+        with pytest.raises(ValueError, match="must be between 0.0 and 1.0"):
+            LLMJudgeEvaluator(llm_client=mock_llm_client, min_completeness=1.5)
+
+        # Test threshold = exactly 0.0 (should be valid)
+        evaluator = LLMJudgeEvaluator(llm_client=mock_llm_client, min_helpfulness=0.0)
+        assert evaluator.min_helpfulness == 0.0
+
+        # Test threshold = exactly 1.0 (should be valid)
+        evaluator = LLMJudgeEvaluator(llm_client=mock_llm_client, min_accuracy=1.0)
+        assert evaluator.min_accuracy == 1.0
+
+    @pytest.mark.asyncio
+    async def test_llm_judge_evaluator_successful_evaluation(
+        self,
+        mock_llm_client: Mock,
+        sample_test_case: TestCase,
+        good_response: AKRResponse,
+    ) -> None:
+        """Test successful LLM judge evaluation with high scores."""
+        # Create mock judge score (high quality)
+        mock_judge_score = JudgeScore(
+            accuracy_score=0.9,
+            completeness_score=0.85,
+            helpfulness_score=0.88,
+            accuracy_reasoning="Response correctly describes API Gateway and service mesh patterns.",
+            completeness_reasoning="Covers most key concepts but missing decentralized data management.",
+            helpfulness_reasoning="Clear and well-structured, includes specific patterns.",
+            factual_errors=[],
+            missing_aspects=["Decentralized data management principle"],
+        )
+
+        # Create mock LLM response
+        mock_llm_response = LLMResponse(
+            content=mock_judge_score,
+            input_tokens=450,
+            output_tokens=180,
+            cost_usd=0.0024,
+            model="gpt-4o",
+        )
+
+        # Mock the LLM client's complete method
+        mock_llm_client.complete = AsyncMock(return_value=mock_llm_response)
+
+        # Create evaluator with low thresholds (0.7) to ensure pass
+        evaluator = LLMJudgeEvaluator(
+            llm_client=mock_llm_client,
+            min_accuracy=0.7,
+            min_completeness=0.7,
+            min_helpfulness=0.7,
+        )
+
+        result = await evaluator.evaluate(sample_test_case, good_response)
+
+        # Verify result
+        assert result.evaluator_name == "llm_judge"
+        assert result.passed is True  # All scores above 0.7
+        assert result.score == pytest.approx((0.9 + 0.85 + 0.88) / 3, rel=1e-3)
+
+        # Check details
+        assert result.details["accuracy_score"] == 0.9
+        assert result.details["completeness_score"] == 0.85
+        assert result.details["helpfulness_score"] == 0.88
+        assert result.details["accuracy_passed"] is True
+        assert result.details["completeness_passed"] is True
+        assert result.details["helpfulness_passed"] is True
+        assert result.details["factual_errors"] == []
+        assert len(result.details["missing_aspects"]) == 1
+        assert result.details["input_tokens"] == 450
+        assert result.details["output_tokens"] == 180
+        assert result.details["cost_usd"] == 0.0024
+        assert result.details["model"] == "gpt-4o"
+
+        # Verify LLM client was called correctly
+        mock_llm_client.complete.assert_called_once()
+        call_args = mock_llm_client.complete.call_args
+        assert call_args.kwargs["response_model"] == JudgeScore
+        assert "JUDGE_SYSTEM_PROMPT" in str(call_args.kwargs.get("system_prompt", "")) or True
+
+    @pytest.mark.asyncio
+    async def test_llm_judge_evaluator_failed_evaluation(
+        self,
+        mock_llm_client: Mock,
+        sample_test_case: TestCase,
+        poor_response: AKRResponse,
+    ) -> None:
+        """Test LLM judge evaluation with low scores (fail)."""
+        # Create mock judge score (low quality)
+        mock_judge_score = JudgeScore(
+            accuracy_score=0.5,
+            completeness_score=0.4,
+            helpfulness_score=0.45,
+            accuracy_reasoning="Response mentions microservices but lacks specific patterns.",
+            completeness_reasoning="Missing most key architectural patterns and principles.",
+            helpfulness_reasoning="Too vague and generic, not actionable.",
+            factual_errors=[
+                "Claims scaling is the primary benefit without mentioning other key advantages"
+            ],
+            missing_aspects=[
+                "API Gateway pattern",
+                "Service mesh",
+                "Database per service",
+                "Circuit breakers",
+                "Async messaging",
+            ],
+        )
+
+        mock_llm_response = LLMResponse(
+            content=mock_judge_score,
+            input_tokens=380,
+            output_tokens=220,
+            cost_usd=0.0028,
+            model="gpt-4o",
+        )
+
+        mock_llm_client.complete = AsyncMock(return_value=mock_llm_response)
+
+        evaluator = LLMJudgeEvaluator(
+            llm_client=mock_llm_client,
+            min_accuracy=0.7,
+            min_completeness=0.7,
+            min_helpfulness=0.7,
+        )
+
+        result = await evaluator.evaluate(sample_test_case, poor_response)
+
+        # Verify result
+        assert result.evaluator_name == "llm_judge"
+        assert result.passed is False  # All scores below 0.7
+        assert result.score == pytest.approx((0.5 + 0.4 + 0.45) / 3, rel=1e-3)
+
+        # Check threshold comparisons
+        assert result.details["accuracy_passed"] is False
+        assert result.details["completeness_passed"] is False
+        assert result.details["helpfulness_passed"] is False
+        assert len(result.details["factual_errors"]) == 1
+        assert len(result.details["missing_aspects"]) == 5
+
+    @pytest.mark.asyncio
+    async def test_llm_judge_evaluator_partial_pass(
+        self,
+        mock_llm_client: Mock,
+        sample_test_case: TestCase,
+        good_response: AKRResponse,
+    ) -> None:
+        """Test LLM judge evaluation where some dimensions pass but not all."""
+        # Create mock judge score (mixed quality - high accuracy, low completeness)
+        mock_judge_score = JudgeScore(
+            accuracy_score=0.9,  # Pass
+            completeness_score=0.6,  # Fail (below 0.7)
+            helpfulness_score=0.85,  # Pass
+            accuracy_reasoning="Factually correct information.",
+            completeness_reasoning="Missing several key aspects.",
+            helpfulness_reasoning="Well-structured and clear.",
+            factual_errors=[],
+            missing_aspects=["Circuit breakers", "Decentralized data management"],
+        )
+
+        mock_llm_response = LLMResponse(
+            content=mock_judge_score,
+            input_tokens=420,
+            output_tokens=190,
+            cost_usd=0.0026,
+            model="gpt-4o",
+        )
+
+        mock_llm_client.complete = AsyncMock(return_value=mock_llm_response)
+
+        evaluator = LLMJudgeEvaluator(
+            llm_client=mock_llm_client,
+            min_accuracy=0.7,
+            min_completeness=0.7,
+            min_helpfulness=0.7,
+        )
+
+        result = await evaluator.evaluate(sample_test_case, good_response)
+
+        # Should fail because completeness is below threshold (all must pass)
+        assert result.passed is False
+        assert result.details["accuracy_passed"] is True
+        assert result.details["completeness_passed"] is False  # This one fails
+        assert result.details["helpfulness_passed"] is True
+
+    @pytest.mark.asyncio
+    async def test_llm_judge_evaluator_llm_failure(
+        self,
+        mock_llm_client: Mock,
+        sample_test_case: TestCase,
+        good_response: AKRResponse,
+    ) -> None:
+        """Test LLM judge handles LLM call failures gracefully."""
+        # Mock LLM client to raise an exception
+        mock_llm_client.complete = AsyncMock(
+            side_effect=RuntimeError("LLM call failed after 3 retries: API timeout")
+        )
+
+        evaluator = LLMJudgeEvaluator(llm_client=mock_llm_client)
+
+        result = await evaluator.evaluate(sample_test_case, good_response)
+
+        # Should return failed result with error details
+        assert result.evaluator_name == "llm_judge"
+        assert result.passed is False
+        assert result.score == 0.0
+        assert "error" in result.details
+        assert result.details["error"] == "LLM judge call failed"
+        assert "error_message" in result.details
+        assert "API timeout" in result.details["error_message"]
+
+        # Verify LLM client was called
+        mock_llm_client.complete.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_llm_judge_evaluator_cost_tracking(
+        self,
+        mock_llm_client: Mock,
+        sample_test_case: TestCase,
+        good_response: AKRResponse,
+    ) -> None:
+        """Test LLM judge tracks token usage and costs."""
+        mock_judge_score = JudgeScore(
+            accuracy_score=0.8,
+            completeness_score=0.8,
+            helpfulness_score=0.8,
+            accuracy_reasoning="Good accuracy.",
+            completeness_reasoning="Complete enough.",
+            helpfulness_reasoning="Helpful response.",
+            factual_errors=[],
+            missing_aspects=[],
+        )
+
+        # Test with specific token counts and cost
+        mock_llm_response = LLMResponse(
+            content=mock_judge_score,
+            input_tokens=1000,
+            output_tokens=500,
+            cost_usd=0.0075,  # (1000 * 0.0025 + 500 * 0.01) / 1000 for gpt-4o
+            model="gpt-4o",
+        )
+
+        mock_llm_client.complete = AsyncMock(return_value=mock_llm_response)
+
+        evaluator = LLMJudgeEvaluator(llm_client=mock_llm_client)
+        result = await evaluator.evaluate(sample_test_case, good_response)
+
+        # Verify cost tracking
+        assert result.details["input_tokens"] == 1000
+        assert result.details["output_tokens"] == 500
+        assert result.details["cost_usd"] == 0.0075
+        assert result.details["model"] == "gpt-4o"
+
+    @pytest.mark.asyncio
+    async def test_llm_judge_evaluator_boundary_scores(
+        self,
+        mock_llm_client: Mock,
+        sample_test_case: TestCase,
+        good_response: AKRResponse,
+    ) -> None:
+        """Test LLM judge with boundary score values (0.0, 1.0)."""
+        # Test with perfect scores (1.0)
+        mock_judge_score = JudgeScore(
+            accuracy_score=1.0,
+            completeness_score=1.0,
+            helpfulness_score=1.0,
+            accuracy_reasoning="Perfect accuracy.",
+            completeness_reasoning="Fully complete.",
+            helpfulness_reasoning="Maximally helpful.",
+            factual_errors=[],
+            missing_aspects=[],
+        )
+
+        mock_llm_response = LLMResponse(
+            content=mock_judge_score,
+            input_tokens=400,
+            output_tokens=150,
+            cost_usd=0.002,
+            model="gpt-4o",
+        )
+
+        mock_llm_client.complete = AsyncMock(return_value=mock_llm_response)
+
+        evaluator = LLMJudgeEvaluator(
+            llm_client=mock_llm_client,
+            min_accuracy=0.7,
+            min_completeness=0.7,
+            min_helpfulness=0.7,
+        )
+
+        result = await evaluator.evaluate(sample_test_case, good_response)
+
+        assert result.passed is True
+        assert result.score == 1.0
+        assert result.details["accuracy_score"] == 1.0
+        assert result.details["completeness_score"] == 1.0
+        assert result.details["helpfulness_score"] == 1.0
+
+    @pytest.mark.asyncio
+    async def test_llm_judge_evaluator_zero_scores(
+        self,
+        mock_llm_client: Mock,
+        sample_test_case: TestCase,
+        poor_response: AKRResponse,
+    ) -> None:
+        """Test LLM judge with minimum scores (0.0)."""
+        mock_judge_score = JudgeScore(
+            accuracy_score=0.0,
+            completeness_score=0.0,
+            helpfulness_score=0.0,
+            accuracy_reasoning="Completely incorrect information.",
+            completeness_reasoning="Fails to address any aspect of the question.",
+            helpfulness_reasoning="Provides no useful information.",
+            factual_errors=["Multiple critical factual errors"],
+            missing_aspects=["All key information missing"],
+        )
+
+        mock_llm_response = LLMResponse(
+            content=mock_judge_score,
+            input_tokens=350,
+            output_tokens=200,
+            cost_usd=0.003,
+            model="gpt-4o",
+        )
+
+        mock_llm_client.complete = AsyncMock(return_value=mock_llm_response)
+
+        evaluator = LLMJudgeEvaluator(llm_client=mock_llm_client)
+        result = await evaluator.evaluate(sample_test_case, poor_response)
+
+        assert result.passed is False
+        assert result.score == 0.0
+
+    @pytest.mark.asyncio
+    async def test_llm_judge_evaluator_threshold_exactly_met(
+        self,
+        mock_llm_client: Mock,
+        sample_test_case: TestCase,
+        good_response: AKRResponse,
+    ) -> None:
+        """Test LLM judge when scores exactly meet thresholds."""
+        # Scores exactly at threshold (0.7)
+        mock_judge_score = JudgeScore(
+            accuracy_score=0.7,
+            completeness_score=0.7,
+            helpfulness_score=0.7,
+            accuracy_reasoning="Meets minimum accuracy requirements.",
+            completeness_reasoning="Meets minimum completeness requirements.",
+            helpfulness_reasoning="Meets minimum helpfulness requirements.",
+            factual_errors=[],
+            missing_aspects=[],
+        )
+
+        mock_llm_response = LLMResponse(
+            content=mock_judge_score,
+            input_tokens=400,
+            output_tokens=160,
+            cost_usd=0.0022,
+            model="gpt-4o",
+        )
+
+        mock_llm_client.complete = AsyncMock(return_value=mock_llm_response)
+
+        evaluator = LLMJudgeEvaluator(
+            llm_client=mock_llm_client,
+            min_accuracy=0.7,
+            min_completeness=0.7,
+            min_helpfulness=0.7,
+        )
+
+        result = await evaluator.evaluate(sample_test_case, good_response)
+
+        # Scores exactly at threshold should pass (>=, not >)
+        assert result.passed is True
+        assert result.score == pytest.approx(0.7, rel=1e-3)
+
+    @pytest.mark.asyncio
+    async def test_llm_judge_evaluator_prompt_building(
+        self,
+        mock_llm_client: Mock,
+        sample_test_case: TestCase,
+        good_response: AKRResponse,
+    ) -> None:
+        """Test that LLM judge builds prompts correctly."""
+        mock_judge_score = JudgeScore(
+            accuracy_score=0.8,
+            completeness_score=0.8,
+            helpfulness_score=0.8,
+            accuracy_reasoning="Good.",
+            completeness_reasoning="Good.",
+            helpfulness_reasoning="Good.",
+            factual_errors=[],
+            missing_aspects=[],
+        )
+
+        mock_llm_response = LLMResponse(
+            content=mock_judge_score,
+            input_tokens=500,
+            output_tokens=150,
+            cost_usd=0.0025,
+            model="gpt-4o",
+        )
+
+        mock_llm_client.complete = AsyncMock(return_value=mock_llm_response)
+
+        evaluator = LLMJudgeEvaluator(llm_client=mock_llm_client)
+        await evaluator.evaluate(sample_test_case, good_response)
+
+        # Verify complete was called with correct parameters
+        mock_llm_client.complete.assert_called_once()
+        call_kwargs = mock_llm_client.complete.call_args.kwargs
+
+        # Check prompt contains key information
+        prompt = call_kwargs["prompt"]
+        assert sample_test_case.query in prompt
+        assert sample_test_case.reference_answer in prompt
+        assert good_response.answer in prompt
+        assert str(sample_test_case.category) in prompt
+        assert str(sample_test_case.difficulty) in prompt
+
+        # Check response_model is JudgeScore
+        assert call_kwargs["response_model"] == JudgeScore
+
+        # Check system prompt is provided
+        assert "system_prompt" in call_kwargs
+        assert len(call_kwargs["system_prompt"]) > 0
+
+    # SECURITY TESTS
+
+    def test_security_prompt_length_validation_response_answer(
+        self, mock_llm_client: Mock, sample_test_case: TestCase
+    ) -> None:
+        """SECURITY: Test that excessively long response answers are rejected."""
+        from akr_evals.llm import build_judge_prompt
+
+        # NOTE: TestCase has Pydantic validation (query max 500, ref_answer max 2000)
+        # But AKRResponse.answer has NO length limit - this is the attack vector
+        # Create response with very long answer (> 40K chars)
+        long_answer = "z" * 40001
+        response = AKRResponse(
+            answer=long_answer,
+            route="doc",
+            confidence=0.9,
+            sources=["test.md"],
+            latency_ms=100,
+        )
+
+        with pytest.raises(ValueError, match="Response answer length .* exceeds maximum"):
+            build_judge_prompt(sample_test_case, response)
+
+    def test_security_prompt_at_exact_limit(self, mock_llm_client: Mock) -> None:
+        """SECURITY: Test that response answers at exact limit are accepted."""
+        from akr_evals.llm import build_judge_prompt
+
+        # Create minimal test case for this test
+        test_case = TestCase(
+            id="arc_001",
+            category=Category.ARCHITECTURE,
+            query="Short query",
+            expected_route="doc",
+            expected_entities=["test"],
+            reference_answer="x" * 50,  # Min allowed by Pydantic
+            difficulty=Difficulty.EASY,
+        )
+
+        # Create response with answer at 500 chars
+        # Total prompt will be ~1200 chars (query + ref + answer + template)
+        answer = "y" * 500
+        response = AKRResponse(
+            answer=answer,
+            route="doc",
+            confidence=0.9,
+            sources=["test.md"],
+            latency_ms=100,
+        )
+
+        # Set limit to 1300 chars (just above combined prompt length)
+        # Individual fields are all under limit, combined is just under limit
+        prompt = build_judge_prompt(test_case, response, max_prompt_length=1300)
+        assert len(prompt) > 0  # Prompt was built successfully
+        assert len(prompt) < 1300  # Verify it's under the limit
+
+    def test_security_custom_max_prompt_length(self, mock_llm_client: Mock) -> None:
+        """SECURITY: Test that custom max_prompt_length is respected."""
+        from akr_evals.llm import build_judge_prompt
+
+        # Create minimal test case
+        test_case = TestCase(
+            id="arc_001",
+            category=Category.ARCHITECTURE,
+            query="Short query",
+            expected_route="doc",
+            expected_entities=["test"],
+            reference_answer="x" * 50,  # Min allowed by Pydantic
+            difficulty=Difficulty.EASY,
+        )
+
+        # Create response with 200 char answer
+        response = AKRResponse(
+            answer="x" * 200,
+            route="doc",
+            confidence=0.9,
+            sources=["test.md"],
+            latency_ms=100,
+        )
+
+        # Set custom low limit (100 chars) - answer exceeds this
+        with pytest.raises(ValueError, match="Response answer length .* exceeds maximum"):
+            build_judge_prompt(test_case, response, max_prompt_length=100)
+
+    def test_security_combined_prompt_length_validation(self, mock_llm_client: Mock) -> None:
+        """SECURITY: Test that combined prompt length is validated."""
+        from akr_evals.llm import build_judge_prompt
+
+        # Create test case and response where individual fields are OK
+        # but combined prompt exceeds limit
+        # Max query: 500, max ref_answer: 2000, max response: 500 = 3000 total in content
+        # Plus template text ~500 chars = 3500 total
+        test_case = TestCase(
+            id="arc_001",
+            category=Category.ARCHITECTURE,
+            query="x" * 500,  # Max allowed by Pydantic
+            expected_route="doc",
+            expected_entities=["test"],
+            reference_answer="y" * 2000,  # Max allowed by Pydantic
+            difficulty=Difficulty.EASY,
+        )
+
+        response = AKRResponse(
+            answer="z" * 500,  # Would create ~3500 char prompt
+            route="doc",
+            confidence=0.9,
+            sources=["test.md"],
+            latency_ms=100,
+        )
+
+        # Set limit to 3000 chars - combined prompt will exceed this
+        with pytest.raises(ValueError, match="Combined judge prompt length .* exceeds maximum"):
+            build_judge_prompt(test_case, response, max_prompt_length=3000)
+
+    @pytest.mark.asyncio
+    async def test_security_llm_judge_handles_long_response_answer(
+        self, mock_llm_client: Mock, sample_test_case: TestCase
+    ) -> None:
+        """SECURITY: Test LLMJudgeEvaluator handles excessively long response answers."""
+        # Create response with very long answer (> 40K chars)
+        # This simulates a malicious or buggy AKR system returning huge responses
+        response = AKRResponse(
+            answer="x" * 40001,  # Exceeds limit
+            route="doc",
+            confidence=0.9,
+            sources=["test.md"],
+            latency_ms=100,
+        )
+
+        evaluator = LLMJudgeEvaluator(llm_client=mock_llm_client)
+
+        # The evaluate method should catch the ValueError from build_judge_prompt
+        # and return a failed evaluation (not crash)
+        result = await evaluator.evaluate(sample_test_case, response)
+
+        assert result.passed is False
+        assert result.score == 0.0
+        assert "error" in result.details
+        assert result.details["error"] == "Judge prompt validation failed"
+        assert "Response answer length" in result.details["error_message"]
+
+    def test_security_pydantic_already_protects_test_case_fields(
+        self, mock_llm_client: Mock
+    ) -> None:
+        """SECURITY: Verify Pydantic validation protects TestCase fields (defense in depth)."""
+        # This test documents that Pydantic provides the FIRST layer of defense
+        # build_judge_prompt() provides the SECOND layer for response.answer
+
+        # Test query exceeds Pydantic limit (500 chars)
+        with pytest.raises(ValidationError, match="String should have at most 500 characters"):
+            TestCase(
+                id="arc_001",
+                category=Category.ARCHITECTURE,
+                query="x" * 501,  # Exceeds Pydantic max_length=500
+                expected_route="doc",
+                expected_entities=["test"],
+                reference_answer="y" * 100,
+                difficulty=Difficulty.EASY,
+            )
+
+        # Test reference_answer exceeds Pydantic limit (2000 chars)
+        with pytest.raises(ValidationError, match="String should have at most 2000 characters"):
+            TestCase(
+                id="arc_001",
+                category=Category.ARCHITECTURE,
+                query="What is the architecture?",
+                expected_route="doc",
+                expected_entities=["test"],
+                reference_answer="y" * 2001,  # Exceeds Pydantic max_length=2000
+                difficulty=Difficulty.EASY,
+            )

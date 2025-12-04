@@ -1,8 +1,14 @@
 """Evaluator implementations for AKR response evaluation."""
 
-from abc import ABC, abstractmethod
+from __future__ import annotations
 
-from akr_evals.core.schemas import AKRResponse, EvaluatorResult, TestCase
+from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING
+
+from akr_evals.core.schemas import AKRResponse, EvaluatorResult, JudgeScore, TestCase
+
+if TYPE_CHECKING:
+    from akr_evals.llm import LLMClient
 
 
 class Evaluator(ABC):
@@ -329,4 +335,208 @@ class LatencyEvaluator(Evaluator):
                 "max_latency_ms": self.max_latency_ms,
                 "percentage_used": round(percentage_used, 1),
             },
+        )
+
+
+class LLMJudgeEvaluator(Evaluator):
+    """Evaluator that uses an LLM to judge response quality.
+
+    This evaluator leverages a large language model to assess responses on three
+    dimensions: accuracy, completeness, and helpfulness. It provides detailed
+    reasoning for each score and identifies specific issues.
+
+    The LLM judge uses a continuous scoring scale (0.0-1.0) for each dimension,
+    which is more reliable than discrete Likert scales. Pass/fail is determined
+    by configurable thresholds for each dimension.
+
+    Features:
+    - Structured outputs via Instructor (guaranteed JudgeScore format)
+    - Cost tracking per evaluation call
+    - Automatic retries with exponential backoff (handled by LLMClient)
+    - Threshold-based pass/fail from config
+    - Detailed reasoning and error identification
+
+    Args:
+        llm_client: LLMClient instance for calling the judge model
+                   (optional, creates default if None)
+        min_accuracy: Minimum accuracy score required (default: from config)
+        min_completeness: Minimum completeness score required (default: from config)
+        min_helpfulness: Minimum helpfulness score required (default: from config)
+
+    Example:
+        from akr_evals.llm import LLMClient
+
+        client = LLMClient(model="gpt-4o", temperature=0.0)
+        evaluator = LLMJudgeEvaluator(llm_client=client)
+        result = await evaluator.evaluate(test_case, response)
+
+        if result.passed:
+            print(f"Quality score: {result.score:.2f}")
+            print(f"Cost: ${result.details['cost_usd']:.4f}")
+    """
+
+    name = "llm_judge"
+
+    def __init__(
+        self,
+        llm_client: LLMClient | None = None,
+        min_accuracy: float | None = None,
+        min_completeness: float | None = None,
+        min_helpfulness: float | None = None,
+    ) -> None:
+        """Initialize LLMJudgeEvaluator.
+
+        Args:
+            llm_client: LLMClient instance (default: creates new client with config defaults)
+            min_accuracy: Minimum accuracy score 0.0-1.0 (default: from config)
+            min_completeness: Minimum completeness score 0.0-1.0 (default: from config)
+            min_helpfulness: Minimum helpfulness score 0.0-1.0 (default: from config)
+
+        Raises:
+            ValueError: If any threshold is not between 0.0 and 1.0
+        """
+        # Import here to avoid circular dependency
+        from akr_evals.core.config import load_config
+        from akr_evals.llm import LLMClient
+
+        # Load config for defaults
+        config = load_config()
+
+        # Set LLM client (create default if not provided)
+        if llm_client is None:
+            llm_client = LLMClient()
+        self.llm_client = llm_client
+
+        # Set thresholds from config or parameters
+        # Note: JudgeScore schema uses continuous 0.0-1.0 scale, not 1-5 Likert
+        # Config thresholds should be 0.0-1.0 (e.g., 0.7 = 70%)
+        self.min_accuracy = (
+            min_accuracy if min_accuracy is not None else config.thresholds.min_accuracy
+        )
+        self.min_completeness = (
+            min_completeness if min_completeness is not None else config.thresholds.min_completeness
+        )
+        self.min_helpfulness = (
+            min_helpfulness if min_helpfulness is not None else config.thresholds.min_helpfulness
+        )
+
+        # Validate thresholds
+        for threshold_name, threshold_value in [
+            ("min_accuracy", self.min_accuracy),
+            ("min_completeness", self.min_completeness),
+            ("min_helpfulness", self.min_helpfulness),
+        ]:
+            if not 0.0 <= threshold_value <= 1.0:
+                raise ValueError(
+                    f"{threshold_name} must be between 0.0 and 1.0, got {threshold_value}"
+                )
+
+    async def evaluate(self, test_case: TestCase, response: AKRResponse) -> EvaluatorResult:
+        """Evaluate response quality using LLM judge.
+
+        Args:
+            test_case: Test case with reference answer and expected behavior
+            response: AKR response to evaluate
+
+        Returns:
+            EvaluatorResult with:
+            - passed: True if all dimensions meet thresholds
+            - score: Average of three dimension scores (0.0-1.0)
+            - details: Judge scores, reasoning, cost, tokens, and threshold comparison
+
+        Raises:
+            RuntimeError: If LLM call fails after all retries (propagated from LLMClient)
+        """
+        from akr_evals.llm import JUDGE_SYSTEM_PROMPT, build_judge_prompt
+
+        # Build prompt with length validation
+        try:
+            prompt = build_judge_prompt(test_case, response)
+        except ValueError as e:
+            # SECURITY: Prompt exceeds length limits - reject before LLM call to avoid costs
+            return EvaluatorResult(
+                evaluator_name=self.name,
+                passed=False,
+                score=0.0,
+                details={
+                    "error": "Judge prompt validation failed",
+                    "error_message": str(e),
+                    "min_accuracy": self.min_accuracy,
+                    "min_completeness": self.min_completeness,
+                    "min_helpfulness": self.min_helpfulness,
+                },
+            )
+
+        # Call LLM with retry logic (handled by LLMClient)
+        # Retry on transient failures with exponential backoff (1s, 2s, 4s)
+        try:
+            llm_response = await self.llm_client.complete(
+                prompt=prompt,
+                response_model=JudgeScore,
+                system_prompt=JUDGE_SYSTEM_PROMPT,
+            )
+        except Exception as e:
+            # LLM call failed after all retries
+            # Return failed evaluation with error details
+            return EvaluatorResult(
+                evaluator_name=self.name,
+                passed=False,
+                score=0.0,
+                details={
+                    "error": "LLM judge call failed",
+                    "error_message": str(e),
+                    "min_accuracy": self.min_accuracy,
+                    "min_completeness": self.min_completeness,
+                    "min_helpfulness": self.min_helpfulness,
+                },
+            )
+
+        # Extract judge score from LLMResponse
+        judge_score: JudgeScore = llm_response.content
+
+        # Determine pass/fail based on thresholds
+        # All dimensions must meet their minimum thresholds
+        passed = (
+            judge_score.accuracy_score >= self.min_accuracy
+            and judge_score.completeness_score >= self.min_completeness
+            and judge_score.helpfulness_score >= self.min_helpfulness
+        )
+
+        # Calculate average score (same as JudgeScore.average property)
+        score = judge_score.average
+
+        # Build detailed results
+        details = {
+            # Judge scores (0.0-1.0 continuous scale)
+            "accuracy_score": judge_score.accuracy_score,
+            "completeness_score": judge_score.completeness_score,
+            "helpfulness_score": judge_score.helpfulness_score,
+            "average_score": score,
+            # Reasoning per dimension
+            "accuracy_reasoning": judge_score.accuracy_reasoning,
+            "completeness_reasoning": judge_score.completeness_reasoning,
+            "helpfulness_reasoning": judge_score.helpfulness_reasoning,
+            # Specific issues identified
+            "factual_errors": judge_score.factual_errors,
+            "missing_aspects": judge_score.missing_aspects,
+            # Thresholds for comparison
+            "min_accuracy": self.min_accuracy,
+            "min_completeness": self.min_completeness,
+            "min_helpfulness": self.min_helpfulness,
+            # Threshold checks per dimension
+            "accuracy_passed": judge_score.accuracy_score >= self.min_accuracy,
+            "completeness_passed": judge_score.completeness_score >= self.min_completeness,
+            "helpfulness_passed": judge_score.helpfulness_score >= self.min_helpfulness,
+            # Cost tracking
+            "input_tokens": llm_response.input_tokens,
+            "output_tokens": llm_response.output_tokens,
+            "cost_usd": llm_response.cost_usd,
+            "model": llm_response.model,
+        }
+
+        return EvaluatorResult(
+            evaluator_name=self.name,
+            passed=passed,
+            score=score,
+            details=details,
         )
