@@ -23,6 +23,20 @@ class EvaluationConfig(BaseModel):
         30
     )
 
+    # Evaluator weights for composite scoring (must sum to 1.0)
+    weight_route: Annotated[
+        float, Field(ge=0.0, le=1.0, description="Weight for route evaluator")
+    ] = 0.20
+    weight_entity: Annotated[
+        float, Field(ge=0.0, le=1.0, description="Weight for entity evaluator")
+    ] = 0.15
+    weight_latency: Annotated[
+        float, Field(ge=0.0, le=1.0, description="Weight for latency evaluator")
+    ] = 0.05
+    weight_llm_judge: Annotated[
+        float, Field(ge=0.0, le=1.0, description="Weight for LLM judge evaluator")
+    ] = 0.60
+
 
 class ThresholdsConfig(BaseModel):
     """Thresholds for evaluation pass/fail criteria."""

@@ -5,6 +5,11 @@ evaluation:
   temperature: 0.0
   concurrency: 10
   timeout_seconds: 30
+  # Evaluator weights for composite scoring (must sum to 1.0)
+  weight_route: 0.20      # 20% - Route correctness
+  weight_entity: 0.15     # 15% - Entity presence
+  weight_latency: 0.05    # 5% - Response speed
+  weight_llm_judge: 0.60  # 60% - Overall quality (accuracy, completeness, helpfulness)
 
 thresholds:
   min_accuracy: 0.7  # 0.0-1.0 scale (0.7 = 70% quality threshold)

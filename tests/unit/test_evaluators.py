@@ -6,11 +6,13 @@ import pytest
 from pydantic import ValidationError
 
 from akr_evals.core.evaluators import (
+    CompositeEvaluator,
     EntityEvaluator,
     Evaluator,
     LatencyEvaluator,
     LLMJudgeEvaluator,
     RouteEvaluator,
+    build_default_evaluator,
 )
 from akr_evals.core.schemas import (
     AKRResponse,
@@ -998,8 +1000,12 @@ class TestLLMJudgeEvaluator:
             accuracy_score=0.9,
             completeness_score=0.85,
             helpfulness_score=0.88,
-            accuracy_reasoning="Response correctly describes API Gateway and service mesh patterns.",
-            completeness_reasoning="Covers most key concepts but missing decentralized data management.",
+            accuracy_reasoning=(
+                "Response correctly describes API Gateway and service mesh patterns."
+            ),
+            completeness_reasoning=(
+                "Covers most key concepts but missing decentralized data management."
+            ),
             helpfulness_reasoning="Clear and well-structured, includes specific patterns.",
             factual_errors=[],
             missing_aspects=["Decentralized data management principle"],
@@ -1568,3 +1574,310 @@ class TestLLMJudgeEvaluator:
                 reference_answer="y" * 2001,  # Exceeds Pydantic max_length=2000
                 difficulty=Difficulty.EASY,
             )
+
+
+class TestCompositeEvaluator:
+    """Tests for CompositeEvaluator implementation."""
+
+    @pytest.fixture
+    def sample_test_case(self) -> TestCase:
+        """Create sample test case for testing."""
+        return TestCase(
+            id="onb_001",
+            category=Category.ONBOARDING,
+            query="How do I set up my development environment?",
+            expected_route="doc",
+            expected_entities=["setup", "environment"],
+            reference_answer=(
+                "To set up your development environment, please install dependencies, "
+                "configure environment variables, and run the initialization script."
+            ),
+            difficulty=Difficulty.EASY,
+        )
+
+    @pytest.fixture
+    def good_response(self) -> AKRResponse:
+        """Create good response that passes all evaluators."""
+        return AKRResponse(
+            answer=(
+                "To setup your development environment, first install the dependencies. "
+                "Then configure your environment variables and run the initialization script."
+            ),
+            route="doc",
+            confidence=0.95,
+            sources=["setup_guide.md"],
+            latency_ms=500,
+        )
+
+    @pytest.fixture
+    def poor_response(self) -> AKRResponse:
+        """Create poor response that fails some evaluators."""
+        return AKRResponse(
+            answer="Try installing stuff.",
+            route="search",  # Wrong route
+            confidence=0.6,
+            sources=[],
+            latency_ms=3000,  # Too slow
+        )
+
+    def test_composite_evaluator_initialization(self) -> None:
+        """Test CompositeEvaluator initialization with valid parameters."""
+        evaluators = [
+            (RouteEvaluator(), 0.5),
+            (EntityEvaluator(), 0.5),
+        ]
+        composite = CompositeEvaluator(evaluators)
+
+        assert composite.name == "composite"
+        assert len(composite.evaluators) == 2
+        assert composite.pass_mode == "all"
+        assert composite.min_score == 0.7
+        assert composite.parallel is False
+
+    def test_composite_evaluator_rejects_empty_evaluators(self) -> None:
+        """Test CompositeEvaluator rejects empty evaluators list."""
+        with pytest.raises(ValueError, match="evaluators list cannot be empty"):
+            CompositeEvaluator([])
+
+    def test_composite_evaluator_validates_weights_sum(self) -> None:
+        """Test CompositeEvaluator validates weights sum to 1.0."""
+        # Weights sum to 0.8 (invalid)
+        evaluators = [
+            (RouteEvaluator(), 0.5),
+            (EntityEvaluator(), 0.3),
+        ]
+        with pytest.raises(ValueError, match="weights must sum to 1.0"):
+            CompositeEvaluator(evaluators)
+
+        # Weights sum to 1.2 (invalid)
+        evaluators = [
+            (RouteEvaluator(), 0.7),
+            (EntityEvaluator(), 0.5),
+        ]
+        with pytest.raises(ValueError, match="weights must sum to 1.0"):
+            CompositeEvaluator(evaluators)
+
+    def test_composite_evaluator_validates_pass_mode(self) -> None:
+        """Test CompositeEvaluator validates pass_mode parameter."""
+        evaluators = [(RouteEvaluator(), 1.0)]
+
+        with pytest.raises(ValueError, match="pass_mode must be 'all' or 'threshold'"):
+            CompositeEvaluator(evaluators, pass_mode="invalid")
+
+    def test_composite_evaluator_validates_min_score(self) -> None:
+        """Test CompositeEvaluator validates min_score parameter."""
+        evaluators = [(RouteEvaluator(), 1.0)]
+
+        with pytest.raises(ValueError, match="min_score must be between 0.0 and 1.0"):
+            CompositeEvaluator(evaluators, min_score=-0.1)
+
+        with pytest.raises(ValueError, match="min_score must be between 0.0 and 1.0"):
+            CompositeEvaluator(evaluators, min_score=1.5)
+
+    @pytest.mark.asyncio
+    async def test_composite_all_pass(
+        self, sample_test_case: TestCase, good_response: AKRResponse
+    ) -> None:
+        """Test CompositeEvaluator in all-pass mode with all evaluators passing."""
+        evaluators = [
+            (RouteEvaluator(), 0.60),
+            (EntityEvaluator(), 0.40),
+        ]
+        composite = CompositeEvaluator(evaluators, pass_mode="all")
+
+        result = await composite.evaluate(sample_test_case, good_response)
+
+        assert result.evaluator_name == "composite"
+        assert result.passed is True  # Both passed
+        assert 0.0 <= result.score <= 1.0
+        assert len(result.details["evaluator_results"]) == 2
+        assert result.details["all_passed"] is True
+        assert result.details["failed_evaluators"] == []
+
+    @pytest.mark.asyncio
+    async def test_composite_one_fails(
+        self, sample_test_case: TestCase, poor_response: AKRResponse
+    ) -> None:
+        """Test CompositeEvaluator in all-pass mode with one evaluator failing."""
+        evaluators = [
+            (RouteEvaluator(), 0.60),
+            (EntityEvaluator(), 0.40),
+        ]
+        composite = CompositeEvaluator(evaluators, pass_mode="all")
+
+        result = await composite.evaluate(sample_test_case, poor_response)
+
+        assert result.evaluator_name == "composite"
+        assert result.passed is False  # Route failed
+        assert len(result.details["evaluator_results"]) == 2
+        assert result.details["all_passed"] is False
+        assert "route" in result.details["failed_evaluators"]
+
+    @pytest.mark.asyncio
+    async def test_composite_weighted_score_calculation(
+        self, sample_test_case: TestCase, good_response: AKRResponse
+    ) -> None:
+        """Test CompositeEvaluator calculates weighted scores correctly."""
+        evaluators = [
+            (RouteEvaluator(), 0.70),  # Pass (score=1.0)
+            (EntityEvaluator(threshold=0.5), 0.30),  # Pass (score=1.0, 2/2 entities)
+        ]
+        composite = CompositeEvaluator(evaluators)
+
+        result = await composite.evaluate(sample_test_case, good_response)
+
+        # Weighted score should be: 1.0*0.70 + 1.0*0.30 = 1.0
+        assert result.score == pytest.approx(1.0, rel=1e-3)
+        assert result.details["weighted_score"] == pytest.approx(1.0, rel=1e-3)
+
+        # Check individual weighted scores
+        results = result.details["evaluator_results"]
+        assert results[0]["weighted_score"] == pytest.approx(0.70, rel=1e-3)
+        assert results[1]["weighted_score"] == pytest.approx(0.30, rel=1e-3)
+
+    @pytest.mark.asyncio
+    async def test_composite_threshold_mode(
+        self, sample_test_case: TestCase
+    ) -> None:
+        """Test CompositeEvaluator in threshold mode."""
+        # Create response where route fails but overall score is high
+        response = AKRResponse(
+            answer="To setup your environment, install dependencies and configure the settings.",
+            route="search",  # Wrong (fails route evaluator)
+            confidence=0.9,
+            sources=["guide.md"],
+            latency_ms=500,
+        )
+
+        evaluators = [
+            (RouteEvaluator(), 0.20),  # Will fail (score=0.0)
+            (EntityEvaluator(threshold=0.5), 0.80),  # Will pass (score=1.0)
+        ]
+
+        # In threshold mode with min_score=0.7
+        # Weighted score = 0.0*0.20 + 1.0*0.80 = 0.80 >= 0.7 → PASS
+        composite = CompositeEvaluator(evaluators, pass_mode="threshold", min_score=0.7)
+
+        result = await composite.evaluate(sample_test_case, response)
+
+        assert result.passed is True  # Weighted score >= 0.7
+        assert result.score == pytest.approx(0.80, rel=1e-3)
+        assert result.details["all_passed"] is False  # Route failed
+        assert result.details["pass_mode"] == "threshold"
+
+    @pytest.mark.asyncio
+    async def test_composite_parallel_execution(
+        self, sample_test_case: TestCase, good_response: AKRResponse
+    ) -> None:
+        """Test CompositeEvaluator runs evaluators in parallel."""
+        evaluators = [
+            (RouteEvaluator(), 0.50),
+            (EntityEvaluator(), 0.50),
+        ]
+        composite = CompositeEvaluator(evaluators, parallel=True)
+
+        result = await composite.evaluate(sample_test_case, good_response)
+
+        # Should still work correctly in parallel mode
+        assert result.evaluator_name == "composite"
+        assert result.passed is True
+        assert len(result.details["evaluator_results"]) == 2
+
+    @pytest.mark.asyncio
+    async def test_composite_handles_evaluator_exception(
+        self, sample_test_case: TestCase, good_response: AKRResponse
+    ) -> None:
+        """Test CompositeEvaluator handles exceptions from individual evaluators."""
+
+        # Create a mock evaluator that raises an exception
+        class FailingEvaluator(Evaluator):
+            name = "failing"
+
+            async def evaluate(self, test_case: TestCase, response: AKRResponse) -> EvaluatorResult:
+                raise RuntimeError("Simulated evaluator failure")
+
+        evaluators = [
+            (RouteEvaluator(), 0.50),
+            (FailingEvaluator(), 0.50),
+        ]
+
+        # Sequential mode
+        composite = CompositeEvaluator(evaluators, parallel=False)
+        result = await composite.evaluate(sample_test_case, good_response)
+
+        # Should continue despite exception
+        assert len(result.details["evaluator_results"]) == 2
+        assert result.details["evaluator_results"][1]["passed"] is False
+        assert "error" in result.details["evaluator_results"][1]["details"]
+
+    @pytest.mark.asyncio
+    async def test_composite_parallel_handles_exception(
+        self, sample_test_case: TestCase, good_response: AKRResponse
+    ) -> None:
+        """Test CompositeEvaluator handles exceptions in parallel mode."""
+
+        class FailingEvaluator(Evaluator):
+            name = "failing"
+
+            async def evaluate(self, test_case: TestCase, response: AKRResponse) -> EvaluatorResult:
+                raise RuntimeError("Simulated failure")
+
+        evaluators = [
+            (RouteEvaluator(), 0.50),
+            (FailingEvaluator(), 0.50),
+        ]
+
+        composite = CompositeEvaluator(evaluators, parallel=True)
+        result = await composite.evaluate(sample_test_case, good_response)
+
+        # Should convert exception to failed result
+        assert len(result.details["evaluator_results"]) == 2
+        failing_result = result.details["evaluator_results"][1]
+        assert failing_result["passed"] is False
+        assert "error" in failing_result["details"]
+
+    @pytest.mark.asyncio
+    async def test_build_default_evaluator(self) -> None:
+        """Test build_default_evaluator creates correct composite."""
+        composite = build_default_evaluator()
+
+        assert isinstance(composite, CompositeEvaluator)
+        assert composite.name == "composite"
+        assert len(composite.evaluators) == 4  # Route, Entity, Latency, LLMJudge
+        assert composite.pass_mode == "all"
+        assert composite.parallel is False
+
+        # Check weights from config (should sum to 1.0)
+        total_weight = sum(weight for _, weight in composite.evaluators)
+        assert total_weight == pytest.approx(1.0, rel=1e-3)
+
+    @pytest.mark.asyncio
+    async def test_build_default_evaluator_custom_client(self) -> None:
+        """Test build_default_evaluator with custom LLM client."""
+        mock_client = Mock()
+        composite = build_default_evaluator(llm_client=mock_client)
+
+        # Find LLMJudgeEvaluator and verify it uses our client
+        llm_judge = None
+        for evaluator, _ in composite.evaluators:
+            if evaluator.name == "llm_judge":
+                llm_judge = evaluator
+                break
+
+        assert llm_judge is not None
+        assert llm_judge.llm_client is mock_client
+
+    def test_composite_details_structure(self) -> None:
+        """Test CompositeEvaluator result details have correct structure."""
+        evaluators = [
+            (RouteEvaluator(), 0.60),
+            (EntityEvaluator(), 0.40),
+        ]
+        composite = CompositeEvaluator(evaluators)
+
+        # Verify evaluators stored correctly
+        assert len(composite.evaluators) == 2
+        assert composite.evaluators[0][0].name == "route"
+        assert composite.evaluators[0][1] == 0.60
+        assert composite.evaluators[1][0].name == "entity"
+        assert composite.evaluators[1][1] == 0.40

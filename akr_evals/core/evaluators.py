@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
@@ -540,3 +541,244 @@ class LLMJudgeEvaluator(Evaluator):
             score=score,
             details=details,
         )
+
+
+class CompositeEvaluator(Evaluator):
+    """Composite evaluator that runs multiple evaluators and aggregates results.
+
+    This evaluator orchestrates multiple sub-evaluators, collecting their individual
+    results and computing a weighted overall score. It supports both sequential and
+    parallel execution modes.
+
+    The overall pass/fail can be configured to either:
+    - Require all sub-evaluators to pass (strict mode, default)
+    - Require weighted score >= threshold (lenient mode)
+
+    Features:
+    - Weighted score aggregation (configurable weights per evaluator)
+    - Sequential or parallel execution
+    - Individual evaluator error handling (continues on failure)
+    - Collects all sub-evaluator results for detailed analysis
+
+    Args:
+        evaluators: List of (Evaluator, weight) tuples
+        pass_mode: "all" (all must pass) or "threshold" (weighted score >= min_score)
+        min_score: Minimum weighted score for pass in threshold mode (default: 0.7)
+        parallel: Run evaluators in parallel if True, sequential if False (default: False)
+
+    Example:
+        evaluators = [
+            (RouteEvaluator(), 0.20),
+            (EntityEvaluator(), 0.15),
+            (LatencyEvaluator(), 0.05),
+            (LLMJudgeEvaluator(), 0.60),
+        ]
+        composite = CompositeEvaluator(evaluators, pass_mode="all")
+        result = await composite.evaluate(test_case, response)
+
+        # Check overall result
+        if result.passed:
+            print(f"Overall score: {result.score:.2f}")
+
+        # Check individual results
+        for sub_result in result.details["evaluator_results"]:
+            print(f"{sub_result['evaluator_name']}: {sub_result['passed']}")
+    """
+
+    name = "composite"
+
+    def __init__(
+        self,
+        evaluators: list[tuple[Evaluator, float]],
+        pass_mode: str = "all",  # noqa: S107
+        min_score: float = 0.7,
+        parallel: bool = False,
+    ) -> None:
+        """Initialize CompositeEvaluator.
+
+        Args:
+            evaluators: List of (Evaluator, weight) tuples
+            pass_mode: "all" (all must pass) or "threshold" (weighted score >= min_score)
+            min_score: Minimum weighted score for pass in threshold mode (0.0-1.0)
+            parallel: Run evaluators in parallel if True
+
+        Raises:
+            ValueError: If evaluators list is empty
+            ValueError: If weights don't sum to 1.0 (within tolerance)
+            ValueError: If pass_mode is invalid
+            ValueError: If min_score not in [0.0, 1.0]
+        """
+        if not evaluators:
+            raise ValueError("evaluators list cannot be empty")
+
+        # Validate weights sum to 1.0 (within tolerance for floating point)
+        total_weight = sum(weight for _, weight in evaluators)
+        if not (0.99 <= total_weight <= 1.01):
+            raise ValueError(
+                f"Evaluator weights must sum to 1.0, got {total_weight:.4f}. "
+                f"Individual weights: {[(e.name, w) for e, w in evaluators]}"
+            )
+
+        # Validate pass_mode
+        if pass_mode not in ("all", "threshold"):
+            raise ValueError(f"pass_mode must be 'all' or 'threshold', got '{pass_mode}'")
+
+        # Validate min_score
+        if not 0.0 <= min_score <= 1.0:
+            raise ValueError(f"min_score must be between 0.0 and 1.0, got {min_score}")
+
+        self.evaluators = evaluators
+        self.pass_mode = pass_mode
+        self.min_score = min_score
+        self.parallel = parallel
+
+    async def evaluate(self, test_case: TestCase, response: AKRResponse) -> EvaluatorResult:
+        """Run all sub-evaluators and aggregate results.
+
+        Args:
+            test_case: Test case with expected behavior
+            response: AKR response to evaluate
+
+        Returns:
+            EvaluatorResult with:
+            - passed: Based on pass_mode (all pass or weighted score >= threshold)
+            - score: Weighted average of sub-evaluator scores
+            - details: All sub-evaluator results, weights, pass_mode info
+        """
+        if self.parallel:
+            # Run evaluators in parallel with asyncio.gather
+            tasks = [evaluator.evaluate(test_case, response) for evaluator, _ in self.evaluators]
+            results = await asyncio.gather(*tasks, return_exceptions=True)
+        else:
+            # Run evaluators sequentially
+            results = []
+            for evaluator, _ in self.evaluators:
+                try:
+                    result = await evaluator.evaluate(test_case, response)
+                    results.append(result)
+                except Exception as e:
+                    # Create failed result for this evaluator
+                    results.append(
+                        EvaluatorResult(
+                            evaluator_name=evaluator.name,
+                            passed=False,
+                            score=0.0,
+                            details={"error": str(e)},
+                        )
+                    )
+
+        # Process results (convert exceptions to failed results for parallel mode)
+        processed_results: list[EvaluatorResult] = []
+        for i, result in enumerate(results):
+            if isinstance(result, Exception):
+                # Parallel mode caught an exception - create failed result
+                evaluator_name = self.evaluators[i][0].name
+                processed_results.append(
+                    EvaluatorResult(
+                        evaluator_name=evaluator_name,
+                        passed=False,
+                        score=0.0,
+                        details={"error": str(result)},
+                    )
+                )
+            else:
+                processed_results.append(result)
+
+        # Calculate weighted score
+        weighted_score = sum(
+            result.score * weight
+            for result, (_, weight) in zip(processed_results, self.evaluators, strict=True)
+        )
+
+        # Determine overall pass based on mode
+        if self.pass_mode == "all":  # noqa: S105
+            # All sub-evaluators must pass
+            passed = all(result.passed for result in processed_results)
+        else:  # threshold mode
+            # Weighted score must be >= min_score
+            passed = weighted_score >= self.min_score
+
+        # Build detailed results
+        details = {
+            "evaluator_results": [
+                {
+                    "evaluator_name": result.evaluator_name,
+                    "passed": result.passed,
+                    "score": result.score,
+                    "weight": weight,
+                    "weighted_score": result.score * weight,
+                    "details": result.details,
+                }
+                for result, (_, weight) in zip(processed_results, self.evaluators, strict=True)
+            ],
+            "weighted_score": weighted_score,
+            "pass_mode": self.pass_mode,
+            "min_score": self.min_score,
+            "all_passed": all(result.passed for result in processed_results),
+            "failed_evaluators": [
+                result.evaluator_name for result in processed_results if not result.passed
+            ],
+        }
+
+        return EvaluatorResult(
+            evaluator_name=self.name,
+            passed=passed,
+            score=weighted_score,
+            details=details,
+        )
+
+
+def build_default_evaluator(
+    llm_client: LLMClient | None = None,
+) -> CompositeEvaluator:
+    """Build the default composite evaluator with standard weights.
+
+    Creates a CompositeEvaluator with all four standard evaluators:
+    - RouteEvaluator (20% weight)
+    - EntityEvaluator (15% weight)
+    - LatencyEvaluator (5% weight)
+    - LLMJudgeEvaluator (60% weight)
+
+    Weights are loaded from config and can be overridden via environment variables.
+
+    Args:
+        llm_client: LLMClient instance for LLMJudgeEvaluator (optional, creates default if None)
+
+    Returns:
+        CompositeEvaluator configured with default weights in "all" pass mode
+
+    Example:
+        # Use defaults from config
+        evaluator = build_default_evaluator()
+
+        # Use custom LLM client
+        from akr_evals.llm import LLMClient
+        client = LLMClient(model="gpt-4o-mini", temperature=0.0)
+        evaluator = build_default_evaluator(llm_client=client)
+
+        # Evaluate response
+        result = await evaluator.evaluate(test_case, response)
+    """
+    from akr_evals.core.config import load_config
+
+    config = load_config()
+
+    # Create individual evaluators
+    route_evaluator = RouteEvaluator()
+    entity_evaluator = EntityEvaluator()
+    latency_evaluator = LatencyEvaluator()
+    llm_judge_evaluator = LLMJudgeEvaluator(llm_client=llm_client)
+
+    # Build composite with weights from config
+    evaluators = [
+        (route_evaluator, config.evaluation.weight_route),
+        (entity_evaluator, config.evaluation.weight_entity),
+        (latency_evaluator, config.evaluation.weight_latency),
+        (llm_judge_evaluator, config.evaluation.weight_llm_judge),
+    ]
+
+    return CompositeEvaluator(
+        evaluators=evaluators,
+        pass_mode="all",  # noqa: S106 - All evaluators must pass for overall pass
+        parallel=False,  # Sequential execution by default (LLM judge is expensive)
+    )
