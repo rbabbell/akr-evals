@@ -2,7 +2,7 @@
 
 import pytest
 
-from akr_evals.core.evaluators import Evaluator, RouteEvaluator
+from akr_evals.core.evaluators import EntityEvaluator, Evaluator, RouteEvaluator
 from akr_evals.core.schemas import (
     AKRResponse,
     Category,
@@ -176,3 +176,361 @@ class TestRouteEvaluator:
         result = await evaluator.evaluate(test_case, response_no_match)
         assert result.passed is False
         assert result.score == 0.0
+
+
+class TestEntityEvaluator:
+    """Tests for EntityEvaluator implementation."""
+
+    @pytest.fixture
+    def sample_test_case(self) -> TestCase:
+        """Create a sample test case with expected entities."""
+        return TestCase(
+            id="onb_002",
+            category=Category.ONBOARDING,
+            query="How do I configure authentication?",
+            expected_route="doc",
+            expected_entities=["authentication", "configuration", "setup"],
+            reference_answer="To configure authentication, follow these steps...",
+            difficulty=Difficulty.MEDIUM,
+        )
+
+    @pytest.fixture
+    def response_all_entities(self) -> AKRResponse:
+        """Create a response containing all expected entities."""
+        return AKRResponse(
+            answer=(
+                "To configure authentication, you need to complete the setup process. "
+                "The configuration files are located in the auth directory."
+            ),
+            route="doc",
+            confidence=0.92,
+            sources=["auth_docs.md"],
+            latency_ms=250,
+        )
+
+    @pytest.fixture
+    def response_partial_entities(self) -> AKRResponse:
+        """Create a response with only some expected entities."""
+        return AKRResponse(
+            answer=(
+                "Authentication can be configured using environment variables. "
+                "Check the setup guide for details."
+            ),
+            route="doc",
+            confidence=0.88,
+            sources=["setup_guide.md"],
+            latency_ms=300,
+        )
+
+    @pytest.fixture
+    def response_no_entities(self) -> AKRResponse:
+        """Create a response with none of the expected entities."""
+        return AKRResponse(
+            answer="Please refer to the user manual for more information.",
+            route="doc",
+            confidence=0.75,
+            sources=["user_manual.md"],
+            latency_ms=200,
+        )
+
+    def test_entity_evaluator_has_name(self) -> None:
+        """Verify EntityEvaluator has correct name."""
+        evaluator = EntityEvaluator()
+        assert evaluator.name == "entity"
+
+    def test_entity_evaluator_default_threshold(self) -> None:
+        """Verify EntityEvaluator has default threshold of 0.8."""
+        evaluator = EntityEvaluator()
+        assert evaluator.threshold == 0.8
+
+    def test_entity_evaluator_custom_threshold(self) -> None:
+        """Verify EntityEvaluator accepts custom threshold."""
+        evaluator = EntityEvaluator(threshold=0.5)
+        assert evaluator.threshold == 0.5
+
+    def test_entity_evaluator_invalid_threshold_high(self) -> None:
+        """Verify EntityEvaluator rejects threshold > 1.0."""
+        with pytest.raises(ValueError, match="Threshold must be between 0.0 and 1.0"):
+            EntityEvaluator(threshold=1.5)
+
+    def test_entity_evaluator_invalid_threshold_low(self) -> None:
+        """Verify EntityEvaluator rejects threshold < 0.0."""
+        with pytest.raises(ValueError, match="Threshold must be between 0.0 and 1.0"):
+            EntityEvaluator(threshold=-0.1)
+
+    @pytest.mark.asyncio
+    async def test_entity_evaluator_all_entities_found(
+        self, sample_test_case: TestCase, response_all_entities: AKRResponse
+    ) -> None:
+        """Test EntityEvaluator passes when all entities are found."""
+        evaluator = EntityEvaluator(threshold=0.8)
+        result = await evaluator.evaluate(sample_test_case, response_all_entities)
+
+        assert isinstance(result, EvaluatorResult)
+        assert result.evaluator_name == "entity"
+        assert result.passed is True
+        assert result.score == 1.0  # 3/3 entities found
+        assert len(result.details["found"]) == 3
+        assert len(result.details["missing"]) == 0
+        assert set(result.details["found"]) == {"authentication", "configuration", "setup"}
+
+    @pytest.mark.asyncio
+    async def test_entity_evaluator_partial_entities_pass(
+        self, sample_test_case: TestCase, response_partial_entities: AKRResponse
+    ) -> None:
+        """Test EntityEvaluator passes when enough entities are found (above threshold)."""
+        evaluator = EntityEvaluator(threshold=0.6)  # 60% required
+        result = await evaluator.evaluate(sample_test_case, response_partial_entities)
+
+        assert isinstance(result, EvaluatorResult)
+        assert result.evaluator_name == "entity"
+        assert result.passed is True  # 2/3 = 0.67 >= 0.6
+        assert result.score == pytest.approx(0.666, abs=0.01)  # 2/3 entities
+        assert len(result.details["found"]) == 2
+        assert len(result.details["missing"]) == 1
+        assert "authentication" in result.details["found"]
+        assert "setup" in result.details["found"]
+        assert "configuration" in result.details["missing"]
+
+    @pytest.mark.asyncio
+    async def test_entity_evaluator_partial_entities_fail(
+        self, sample_test_case: TestCase, response_partial_entities: AKRResponse
+    ) -> None:
+        """Test EntityEvaluator fails when not enough entities are found (below threshold)."""
+        evaluator = EntityEvaluator(threshold=0.8)  # 80% required
+        result = await evaluator.evaluate(sample_test_case, response_partial_entities)
+
+        assert isinstance(result, EvaluatorResult)
+        assert result.evaluator_name == "entity"
+        assert result.passed is False  # 2/3 = 0.67 < 0.8
+        assert result.score == pytest.approx(0.666, abs=0.01)
+
+    @pytest.mark.asyncio
+    async def test_entity_evaluator_no_entities_found(
+        self, sample_test_case: TestCase, response_no_entities: AKRResponse
+    ) -> None:
+        """Test EntityEvaluator fails when no entities are found."""
+        evaluator = EntityEvaluator(threshold=0.8)
+        result = await evaluator.evaluate(sample_test_case, response_no_entities)
+
+        assert isinstance(result, EvaluatorResult)
+        assert result.evaluator_name == "entity"
+        assert result.passed is False
+        assert result.score == 0.0  # 0/3 entities found
+        assert len(result.details["found"]) == 0
+        assert len(result.details["missing"]) == 3
+
+    @pytest.mark.asyncio
+    async def test_entity_evaluator_empty_expected_entities(self) -> None:
+        """Test EntityEvaluator auto-passes when no entities are expected."""
+        test_case = TestCase(
+            id="onb_003",
+            category=Category.ONBOARDING,
+            query="What is the company policy?",
+            expected_route="doc",
+            expected_entities=[],  # No entities expected
+            reference_answer=(
+                "The company policy states that employees must follow guidelines "
+                "outlined in the employee handbook for workplace conduct."
+            ),
+            difficulty=Difficulty.EASY,
+        )
+        response = AKRResponse(
+            answer="The company policy is available in the handbook.",
+            route="doc",
+            confidence=0.9,
+            sources=["handbook.md"],
+            latency_ms=150,
+        )
+
+        evaluator = EntityEvaluator(threshold=0.8)
+        result = await evaluator.evaluate(test_case, response)
+
+        assert result.passed is True
+        assert result.score == 1.0
+        assert result.details["expected"] == []
+        assert result.details["found"] == []
+        assert result.details["missing"] == []
+
+    @pytest.mark.asyncio
+    async def test_entity_evaluator_case_insensitive(self) -> None:
+        """Test EntityEvaluator performs case-insensitive matching."""
+        test_case = TestCase(
+            id="onb_004",
+            category=Category.ONBOARDING,
+            query="How do I use Docker?",
+            expected_route="doc",
+            expected_entities=["docker", "container"],
+            reference_answer=(
+                "Docker containers are used for running applications in isolated "
+                "environments, providing consistency across different platforms."
+            ),
+            difficulty=Difficulty.MEDIUM,
+        )
+        response = AKRResponse(
+            answer="DOCKER is used to run CONTAINER applications in isolated environments.",
+            route="doc",
+            confidence=0.95,
+            sources=["docker_docs.md"],
+            latency_ms=180,
+        )
+
+        evaluator = EntityEvaluator(threshold=0.8)
+        result = await evaluator.evaluate(test_case, response)
+
+        assert result.passed is True
+        assert result.score == 1.0
+        assert len(result.details["found"]) == 2
+        assert "docker" in result.details["found"]
+        assert "container" in result.details["found"]
+
+    @pytest.mark.asyncio
+    async def test_entity_evaluator_word_boundaries(self) -> None:
+        """Test EntityEvaluator respects word boundaries (no partial matches)."""
+        test_case = TestCase(
+            id="onb_005",
+            category=Category.ONBOARDING,
+            query="How do I set up my environment?",
+            expected_route="doc",
+            expected_entities=["setup", "test"],
+            reference_answer=(
+                "Setup requires test configuration and proper initialization of "
+                "your development environment to ensure everything works correctly."
+            ),
+            difficulty=Difficulty.EASY,
+        )
+
+        # Response contains "setuptools" and "testing" but not "setup" or "test" as words
+        response_partial_words = AKRResponse(
+            answer="Install setuptools for the testing environment.",
+            route="doc",
+            confidence=0.85,
+            sources=["install.md"],
+            latency_ms=200,
+        )
+
+        evaluator = EntityEvaluator(threshold=0.8)
+        result = await evaluator.evaluate(test_case, response_partial_words)
+
+        # Should NOT match "setup" in "setuptools" or "test" in "testing"
+        assert result.passed is False
+        assert result.score == 0.0
+        assert len(result.details["found"]) == 0
+        assert len(result.details["missing"]) == 2
+
+        # Now test with exact word matches
+        response_exact_words = AKRResponse(
+            answer="Complete the setup process and run test cases.",
+            route="doc",
+            confidence=0.92,
+            sources=["setup.md"],
+            latency_ms=190,
+        )
+
+        result = await evaluator.evaluate(test_case, response_exact_words)
+
+        # Should match both "setup" and "test" as complete words
+        assert result.passed is True
+        assert result.score == 1.0
+        assert len(result.details["found"]) == 2
+
+    @pytest.mark.asyncio
+    async def test_entity_evaluator_multi_word_entities(self) -> None:
+        """Test EntityEvaluator with multi-word entities."""
+        test_case = TestCase(
+            id="arc_001",
+            category=Category.ARCHITECTURE,
+            query="Explain the API Gateway pattern",
+            expected_route="doc",
+            expected_entities=["API Gateway", "microservices"],
+            reference_answer=(
+                "API Gateway pattern is used in microservices architectures to provide "
+                "a single entry point for all client requests to various services."
+            ),
+            difficulty=Difficulty.HARD,
+        )
+        response = AKRResponse(
+            answer=(
+                "The API Gateway pattern is commonly used in microservices architectures "
+                "to provide a single entry point."
+            ),
+            route="doc",
+            confidence=0.93,
+            sources=["architecture.md"],
+            latency_ms=280,
+        )
+
+        evaluator = EntityEvaluator(threshold=0.8)
+        result = await evaluator.evaluate(test_case, response)
+
+        assert result.passed is True
+        assert result.score == 1.0
+        assert "API Gateway" in result.details["found"]
+        assert "microservices" in result.details["found"]
+
+    @pytest.mark.asyncio
+    async def test_entity_evaluator_threshold_edge_cases(self) -> None:
+        """Test EntityEvaluator at exact threshold boundaries."""
+        test_case = TestCase(
+            id="onb_006",
+            category=Category.ONBOARDING,
+            query="Setup guide",
+            expected_route="doc",
+            expected_entities=["one", "two", "three", "four", "five"],
+            reference_answer=(
+                "Test reference with enough characters to meet the minimum length "
+                "requirement for validation purposes in the test case schema."
+            ),
+            difficulty=Difficulty.EASY,
+        )
+
+        # Response with exactly 80% (4/5) of entities
+        response_80_percent = AKRResponse(
+            answer="Contains one two three four words.",
+            route="doc",
+            confidence=0.9,
+            sources=["test.md"],
+            latency_ms=200,
+        )
+
+        # Test with threshold = 0.8 (should pass)
+        evaluator_80 = EntityEvaluator(threshold=0.8)
+        result = await evaluator_80.evaluate(test_case, response_80_percent)
+        assert result.passed is True
+        assert result.score == 0.8
+
+        # Test with threshold = 0.81 (should fail)
+        evaluator_81 = EntityEvaluator(threshold=0.81)
+        result = await evaluator_81.evaluate(test_case, response_80_percent)
+        assert result.passed is False
+        assert result.score == 0.8
+
+    @pytest.mark.asyncio
+    async def test_entity_evaluator_special_characters(self) -> None:
+        """Test EntityEvaluator with entities containing special characters."""
+        test_case = TestCase(
+            id="deb_002",
+            category=Category.DEBUGGING,
+            query="How to debug C++ code?",
+            expected_route="doc",
+            expected_entities=["C++", "debugger", "breakpoint"],
+            reference_answer=(
+                "Use C++ debugger with breakpoints to step through code execution "
+                "and inspect variables to identify and fix issues in your program."
+            ),
+            difficulty=Difficulty.MEDIUM,
+        )
+        response = AKRResponse(
+            answer="To debug C++ code, use a debugger and set breakpoint locations.",
+            route="doc",
+            confidence=0.89,
+            sources=["debug_guide.md"],
+            latency_ms=240,
+        )
+
+        evaluator = EntityEvaluator(threshold=0.8)
+        result = await evaluator.evaluate(test_case, response)
+
+        assert result.passed is True
+        assert result.score == 1.0
+        assert "C++" in result.details["found"]

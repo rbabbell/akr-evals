@@ -98,3 +98,140 @@ class RouteEvaluator(Evaluator):
                 "actual": response.route,
             },
         )
+
+
+class EntityEvaluator(Evaluator):
+    """Evaluator that checks if expected entities appear in the response.
+
+    This evaluator performs case-insensitive word-boundary matching to find
+    entities in the response answer. It calculates a score based on the
+    proportion of expected entities found.
+
+    Scoring:
+    - Score = found_count / expected_count
+    - Pass if score >= threshold
+    - Auto-pass if expected_entities is empty
+
+    Args:
+        threshold: Minimum proportion of entities that must be found (0.0-1.0)
+
+    Example:
+        evaluator = EntityEvaluator(threshold=0.8)
+        result = await evaluator.evaluate(test_case, response)
+        if result.passed:
+            found = len(result.details['found'])
+            expected = len(result.details['expected'])
+            print(f"Found {found} of {expected} entities")
+    """
+
+    name = "entity"
+
+    def __init__(self, threshold: float = 0.8) -> None:
+        """Initialize EntityEvaluator.
+
+        Args:
+            threshold: Minimum proportion of entities required (default: 0.8 = 80%)
+
+        Raises:
+            ValueError: If threshold is not between 0.0 and 1.0
+        """
+        if not 0.0 <= threshold <= 1.0:
+            raise ValueError(f"Threshold must be between 0.0 and 1.0, got {threshold}")
+        self.threshold = threshold
+
+    async def evaluate(self, test_case: TestCase, response: AKRResponse) -> EvaluatorResult:
+        """Check if expected entities appear in response answer.
+
+        Args:
+            test_case: Test case with expected_entities field
+            response: AKR response with answer field
+
+        Returns:
+            EvaluatorResult with:
+            - passed=True if score >= threshold
+            - score = found_count / expected_count (or 1.0 if no entities expected)
+            - details with expected, found, missing entities, and threshold
+        """
+        # Auto-pass if no entities expected
+        if not test_case.expected_entities:
+            return EvaluatorResult(
+                evaluator_name=self.name,
+                passed=True,
+                score=1.0,
+                details={
+                    "expected": [],
+                    "found": [],
+                    "missing": [],
+                    "threshold": self.threshold,
+                },
+            )
+
+        # Case-insensitive search with word boundaries
+        answer_lower = response.answer.lower()
+        found: list[str] = []
+        missing: list[str] = []
+
+        for entity in test_case.expected_entities:
+            entity_lower = entity.lower()
+            # Check if entity appears as a word (not partial match)
+            # Use word boundary checking to avoid false positives
+            if self._is_word_in_text(entity_lower, answer_lower):
+                found.append(entity)
+            else:
+                missing.append(entity)
+
+        # Calculate score
+        score = len(found) / len(test_case.expected_entities)
+        passed = score >= self.threshold
+
+        return EvaluatorResult(
+            evaluator_name=self.name,
+            passed=passed,
+            score=score,
+            details={
+                "expected": test_case.expected_entities,
+                "found": found,
+                "missing": missing,
+                "threshold": self.threshold,
+            },
+        )
+
+    def _is_word_in_text(self, word: str, text: str) -> bool:
+        """Check if word appears in text with word boundaries.
+
+        This prevents partial matches like "setup" matching "setuptools".
+        Handles special characters like "C++" correctly.
+
+        Args:
+            word: Word to search for (already lowercased)
+            text: Text to search in (already lowercased)
+
+        Returns:
+            True if word appears as a complete word in text
+        """
+        import re
+
+        # Escape special regex characters in the word
+        escaped_word = re.escape(word)
+
+        # Check if the word starts/ends with alphanumeric characters
+        # If so, use word boundaries; otherwise, use lookahead/lookbehind for spaces/punctuation
+        starts_alnum = word[0].isalnum() if word else False
+        ends_alnum = word[-1].isalnum() if word else False
+
+        # Build pattern with appropriate boundaries
+        if starts_alnum and ends_alnum:
+            # Standard word: use \b boundaries on both sides
+            pattern = rf"\b{escaped_word}\b"
+        elif starts_alnum and not ends_alnum:
+            # Word starts with alnum but ends with special char (unlikely but handle it)
+            pattern = rf"\b{escaped_word}(?!\w)"
+        elif not starts_alnum and ends_alnum:
+            # Word starts with special char but ends with alnum (unlikely but handle it)
+            pattern = rf"(?<!\w){escaped_word}\b"
+        else:
+            # Both ends are special characters (like "C++")
+            # Use lookahead/lookbehind for non-alphanumeric or start/end of string
+            pattern = rf"(?<![a-z0-9]){escaped_word}(?![a-z0-9])"
+
+        return bool(re.search(pattern, text))
