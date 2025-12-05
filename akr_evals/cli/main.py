@@ -993,5 +993,67 @@ def show_run(
         sys.exit(2)
 
 
+@app.command("api")
+def api_server(
+    port: int = typer.Option(  # noqa: B008
+        8000,
+        "--port",
+        "-p",
+        help="Port to run server on",
+    ),
+    host: str = typer.Option(  # noqa: B008
+        "127.0.0.1",
+        "--host",
+        "-h",
+        help="Host to bind server to",
+    ),
+    reload: bool = typer.Option(  # noqa: B008
+        False,
+        "--reload",
+        help="Enable auto-reload for development",
+    ),
+) -> None:
+    """Start the REST API server.
+
+    This command starts the FastAPI server for programmatic access to
+    AKR-Evals functionality via REST API.
+
+    The API provides endpoints for:
+    - Running evaluations
+    - Comparing runs
+    - Querying results
+    - Managing datasets
+
+    Access the interactive API documentation at:
+    - Swagger UI: http://{host}:{port}/docs
+    - ReDoc: http://{host}:{port}/redoc
+    """
+    try:
+        import uvicorn
+
+        console.print("\n[bold cyan]Starting AKR-Evals API Server[/bold cyan]\n")
+        console.print(f"[dim]Host:[/dim] {host}")
+        console.print(f"[dim]Port:[/dim] {port}")
+        console.print(f"[dim]Reload:[/dim] {reload}")
+        console.print(f"[dim]API Docs:[/dim] http://{host}:{port}/docs")
+        console.print(f"[dim]Health:[/dim] http://{host}:{port}/health\n")
+        console.print("[green]Press CTRL+C to stop the server[/green]\n")
+
+        # Start server
+        uvicorn.run(
+            "akr_evals.api.app:app",
+            host=host,
+            port=port,
+            reload=reload,
+            log_level="info",
+        )
+
+    except KeyboardInterrupt:
+        console.print("\n[yellow]Server stopped by user[/yellow]")
+    except Exception as e:
+        console.print(f"[red]Error starting API server: {e}[/red]")
+        sys.exit(2)
+
+
 if __name__ == "__main__":
     app()
