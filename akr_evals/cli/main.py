@@ -1055,5 +1055,58 @@ def api_server(
         sys.exit(2)
 
 
+@app.command("dashboard")
+def dashboard_server(
+    port: int = typer.Option(  # noqa: B008
+        8501,
+        "--port",
+        "-p",
+        help="Port to run dashboard on",
+    ),
+) -> None:
+    """Start the Streamlit dashboard.
+
+    This command starts the Streamlit dashboard for visualizing evaluation results,
+    comparing runs, and exploring test case performance.
+
+    The dashboard provides:
+    - Overview page with recent runs and trends
+    - Run detail page with charts and breakdowns
+    - Category performance analysis
+    - Failed test case inspection
+    """
+    try:
+        import subprocess
+
+        console.print("\n[bold cyan]Starting AKR-Evals Dashboard[/bold cyan]\n")
+        console.print(f"[dim]Port:[/dim] {port}")
+        console.print(f"[dim]URL:[/dim] http://localhost:{port}\n")
+        console.print("[green]Press CTRL+C to stop the dashboard[/green]\n")
+
+        # Start Streamlit server
+        subprocess.run(  # noqa: S603, S607
+            [
+                "streamlit",
+                "run",
+                "akr_evals/dashboard/app.py",
+                "--server.port",
+                str(port),
+                "--server.headless",
+                "true",
+            ],
+            check=True,
+        )
+
+    except KeyboardInterrupt:
+        console.print("\n[yellow]Dashboard stopped by user[/yellow]")
+    except FileNotFoundError:
+        console.print("[red]Error: Streamlit not found. Please install dependencies:[/red]")
+        console.print("  uv sync")
+        sys.exit(2)
+    except Exception as e:
+        console.print(f"[red]Error starting dashboard: {e}[/red]")
+        sys.exit(2)
+
+
 if __name__ == "__main__":
     app()
