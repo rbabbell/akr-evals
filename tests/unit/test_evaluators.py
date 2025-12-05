@@ -1736,9 +1736,7 @@ class TestCompositeEvaluator:
         assert results[1]["weighted_score"] == pytest.approx(0.30, rel=1e-3)
 
     @pytest.mark.asyncio
-    async def test_composite_threshold_mode(
-        self, sample_test_case: TestCase
-    ) -> None:
+    async def test_composite_threshold_mode(self, sample_test_case: TestCase) -> None:
         """Test CompositeEvaluator in threshold mode."""
         # Create response where route fails but overall score is high
         response = AKRResponse(

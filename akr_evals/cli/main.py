@@ -1,13 +1,20 @@
 """AKR-Evals CLI entry point."""
 
+import asyncio
+import sys
 from pathlib import Path
 
 import typer
 from rich.console import Console
+from rich.progress import BarColumn, Progress, TextColumn, TimeRemainingColumn
 from rich.table import Table
 
+from akr_evals.cli.formatters import format_comparison, format_run_list, format_run_summary
+from akr_evals.core.comparison import ComparisonEngine
 from akr_evals.core.config import load_config
 from akr_evals.core.dataset import DatasetManager, DatasetNotFoundError
+from akr_evals.core.results import ResultsManager, RunNotFoundError
+from akr_evals.core.runner import EvalRunner
 
 __version__ = "0.1.0"
 
@@ -563,6 +570,427 @@ def mock_start(
     except Exception as e:
         console.print(f"[red]Error starting server: {e}[/red]")
         raise typer.Exit(1) from e
+
+
+@app.command("run")
+def run(
+    dataset_version: str = typer.Argument(..., help="Dataset version to evaluate (e.g., 'v1')"),
+    akr_url: str = typer.Option(  # noqa: B008
+        "http://localhost:8000/query",
+        "--akr-url",
+        "-u",
+        help="AKR endpoint URL",
+    ),
+    config_file: Path = typer.Option(  # noqa: B008
+        None,
+        "--config",
+        "-c",
+        help="Path to config file (default: config/default.yaml)",
+    ),
+    mock_mode: str = typer.Option(  # noqa: B008
+        "good",
+        "--mock-mode",
+        "-m",
+        help="Mock AKR mode (good/degraded/broken)",
+    ),
+    fail_on_regression: bool = typer.Option(  # noqa: B008
+        False,
+        "--fail-on-regression",
+        help="Exit with code 1 if pass rate is below 90%",
+    ),
+) -> None:
+    """Run evaluation on a dataset.
+
+    This command loads a test dataset, queries the AKR endpoint for each test case,
+    evaluates the responses using LLM judges, and stores the results in DuckDB.
+    """
+    try:
+        # Load config
+        settings = load_config(config_file)
+
+        # Create EvalRunner
+        runner = EvalRunner(
+            akr_url=akr_url,
+            config=settings,
+        )
+
+        console.print("\n[bold cyan]Starting Evaluation Run[/bold cyan]\n")
+        console.print(f"[dim]Dataset:[/dim] {dataset_version}")
+        console.print(f"[dim]AKR URL:[/dim] {akr_url}")
+        console.print(f"[dim]Mock Mode:[/dim] {mock_mode}")
+        console.print(f"[dim]Concurrency:[/dim] {settings.evaluation.concurrency}")
+        console.print(f"[dim]Judge Model:[/dim] {settings.evaluation.judge_model}\n")
+
+        # Load dataset to get count
+        dataset_manager = DatasetManager()
+        dataset = dataset_manager.load(dataset_version)
+        total_count = len(dataset.test_cases)
+
+        # Create progress bar
+        with Progress(
+            TextColumn("[progress.description]{task.description}"),
+            BarColumn(),
+            TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
+            TextColumn("({task.completed}/{task.total})"),
+            TimeRemainingColumn(),
+            console=console,
+        ) as progress:
+            task = progress.add_task("Evaluating test cases...", total=total_count)
+
+            def update_progress(completed: int, _total: int) -> None:
+                """Update progress bar."""
+                progress.update(task, completed=completed)
+
+            # Run evaluation
+            summary = asyncio.run(
+                runner.run(
+                    dataset_version=dataset_version,
+                    config_name=config_file.stem if config_file else "default",
+                    mock_mode=mock_mode,
+                    progress_callback=update_progress,
+                )
+            )
+
+        # Display results
+        console.print("\n[bold green]✓ Evaluation Complete![/bold green]\n")
+        format_run_summary(summary, console)
+
+        # Check for regression if requested
+        if fail_on_regression:
+            if summary.pass_rate < 90.0:
+                msg = f"\n[bold red]✗ Pass rate ({summary.pass_rate:.1f}%)"
+                msg += " is below 90% threshold[/bold red]"
+                console.print(msg)
+                sys.exit(1)
+            else:
+                msg = f"\n[green]✓ Pass rate ({summary.pass_rate:.1f}%) meets threshold[/green]"
+                console.print(msg)
+
+    except DatasetNotFoundError as e:
+        console.print(f"[red]Dataset not found: {e}[/red]")
+        sys.exit(2)
+    except Exception as e:
+        console.print(f"[red]Error running evaluation: {e}[/red]")
+        import traceback
+
+        console.print(f"[dim]{traceback.format_exc()}[/dim]")
+        sys.exit(2)
+
+
+@app.command("compare")
+def compare(
+    baseline: str = typer.Argument(..., help="Baseline run ID"),
+    comparison: str = typer.Argument(..., help="Comparison run ID"),
+    show_flipped: int = typer.Option(  # noqa: B008
+        10,
+        "--show-flipped",
+        "-f",
+        help="Number of flipped test cases to show",
+    ),
+    fail_on_regression: bool = typer.Option(  # noqa: B008
+        False,
+        "--fail-on-regression",
+        help="Exit with code 1 if regression is detected",
+    ),
+) -> None:
+    """Compare two evaluation runs for regression detection.
+
+    This command compares pass rates, scores, and individual test case results
+    between two runs. It uses statistical significance testing to determine if
+    changes are meaningful or just random variation.
+    """
+    try:
+        # Create ComparisonEngine
+        engine = ComparisonEngine()
+
+        console.print("\n[bold cyan]Comparing Evaluation Runs[/bold cyan]\n")
+
+        # Run comparison
+        comparison_result = engine.compare(baseline, comparison)
+
+        # Display results
+        format_comparison(comparison_result, console, show_flipped_limit=show_flipped)
+
+        # Check for regression if requested
+        if fail_on_regression:
+            if comparison_result.is_significant and (
+                comparison_result.pass_rate_delta < 0 or comparison_result.avg_score_delta < 0
+            ):
+                console.print("\n[bold red]✗ Regression detected - exiting with code 1[/bold red]")
+                sys.exit(1)
+            else:
+                console.print("\n[green]✓ No regression detected[/green]")
+
+    except RunNotFoundError as e:
+        console.print(f"[red]Run not found: {e}[/red]")
+        sys.exit(2)
+    except Exception as e:
+        console.print(f"[red]Error comparing runs: {e}[/red]")
+        import traceback
+
+        console.print(f"[dim]{traceback.format_exc()}[/dim]")
+        sys.exit(2)
+
+
+@app.command("report")
+def report(
+    run_id: str = typer.Argument(..., help="Run ID to generate report for"),
+    format_type: str = typer.Option(  # noqa: B008
+        "table",
+        "--format",
+        "-f",
+        help="Output format (table/json/csv)",
+    ),
+    output_file: Path = typer.Option(  # noqa: B008
+        None,
+        "--output",
+        "-o",
+        help="Output file (default: stdout)",
+    ),
+    category: str = typer.Option(  # noqa: B008
+        None,
+        "--category",
+        help="Filter by category",
+    ),
+    passed: bool = typer.Option(  # noqa: B008
+        None,
+        "--passed/--failed",
+        help="Filter by pass/fail status",
+    ),
+) -> None:
+    """Generate a report for an evaluation run.
+
+    Supports multiple output formats:
+    - table: Pretty-printed Rich table (default)
+    - json: JSON format for programmatic access
+    - csv: CSV format for spreadsheet import
+    """
+    try:
+        # Load results
+        manager = ResultsManager()
+        summary = manager.get_run(run_id)
+
+        if summary is None:
+            console.print(f"[red]Run not found: {run_id}[/red]")
+            sys.exit(2)
+
+        # Load detailed results
+        results = manager.get_results(
+            run_id=run_id,
+            category=category,
+            passed=passed,
+            limit=10000,
+        )
+
+        # Generate report based on format
+        if format_type == "table":
+            # Display summary
+            format_run_summary(summary, console)
+
+            # Display detailed results table
+            if results:
+                msg = f"\n[bold cyan]Detailed Results ({len(results)} test cases)[/bold cyan]\n"
+                console.print(msg)
+
+                results_table = Table(show_header=True, header_style="bold magenta")
+                results_table.add_column("Test ID", style="cyan")
+                results_table.add_column("Category", style="white")
+                results_table.add_column("Status", justify="center")
+                results_table.add_column("Score", justify="right")
+                results_table.add_column("Latency (ms)", justify="right")
+
+                for result in results[:50]:  # Limit to 50 for readability
+                    # Extract category from test_case_id
+                    category_prefix = result.test_case_id.split("_")[0]
+                    category_map = {
+                        "onb": "onboarding",
+                        "dbg": "debugging",
+                        "arc": "architecture",
+                        "inc": "incidents",
+                        "pol": "policy",
+                    }
+                    test_category = category_map.get(category_prefix, "unknown")
+
+                    status = "[green]✓ Pass[/green]" if result.passed else "[red]✗ Fail[/red]"
+
+                    results_table.add_row(
+                        result.test_case_id,
+                        test_category,
+                        status,
+                        f"{result.overall_score:.3f}",
+                        str(result.akr_response.latency_ms),
+                    )
+
+                console.print(results_table)
+
+                if len(results) > 50:
+                    console.print(f"\n[dim]({len(results) - 50} more results not shown)[/dim]")
+
+        elif format_type == "json":
+            import json
+
+            # Build JSON structure
+            report_data = {
+                "run_id": summary.run_id,
+                "dataset_version": summary.dataset_version,
+                "started_at": summary.started_at.isoformat(),
+                "completed_at": summary.completed_at.isoformat(),
+                "total_count": summary.total_count,
+                "passed_count": summary.passed_count,
+                "failed_count": summary.failed_count,
+                "pass_rate": summary.pass_rate,
+                "avg_overall_score": summary.avg_overall_score,
+                "total_cost_usd": summary.total_cost_usd,
+                "by_category": {
+                    cat: {
+                        "total": stats.total,
+                        "passed": stats.passed,
+                        "failed": stats.failed,
+                        "avg_score": stats.avg_score,
+                    }
+                    for cat, stats in summary.by_category.items()
+                },
+                "results": [
+                    {
+                        "test_case_id": r.test_case_id,
+                        "passed": r.passed,
+                        "overall_score": r.overall_score,
+                        "latency_ms": r.akr_response.latency_ms,
+                        "route": r.akr_response.route,
+                    }
+                    for r in results
+                ],
+            }
+
+            json_str = json.dumps(report_data, indent=2)
+
+            if output_file:
+                output_file.write_text(json_str)
+                console.print(f"[green]✓ Report saved to {output_file}[/green]")
+            else:
+                console.print(json_str)
+
+        elif format_type == "csv":
+            import csv
+            import io
+
+            # Build CSV
+            output = io.StringIO()
+            writer = csv.writer(output)
+
+            # Header
+            writer.writerow(
+                [
+                    "test_case_id",
+                    "passed",
+                    "overall_score",
+                    "latency_ms",
+                    "route",
+                    "confidence",
+                ]
+            )
+
+            # Data rows
+            for r in results:
+                writer.writerow(
+                    [
+                        r.test_case_id,
+                        r.passed,
+                        r.overall_score,
+                        r.akr_response.latency_ms,
+                        r.akr_response.route,
+                        r.akr_response.confidence,
+                    ]
+                )
+
+            csv_str = output.getvalue()
+
+            if output_file:
+                output_file.write_text(csv_str)
+                console.print(f"[green]✓ Report saved to {output_file}[/green]")
+            else:
+                console.print(csv_str)
+
+        else:
+            console.print(f"[red]Unknown format: {format_type}[/red]")
+            console.print("Valid formats: table, json, csv")
+            sys.exit(2)
+
+    except RunNotFoundError as e:
+        console.print(f"[red]Run not found: {e}[/red]")
+        sys.exit(2)
+    except Exception as e:
+        console.print(f"[red]Error generating report: {e}[/red]")
+        import traceback
+
+        console.print(f"[dim]{traceback.format_exc()}[/dim]")
+        sys.exit(2)
+
+
+@app.command("list")
+def list_runs(
+    limit: int = typer.Option(  # noqa: B008
+        20,
+        "--limit",
+        "-l",
+        help="Maximum number of runs to show",
+    ),
+    dataset: str = typer.Option(  # noqa: B008
+        None,
+        "--dataset",
+        "-d",
+        help="Filter by dataset version",
+    ),
+) -> None:
+    """List recent evaluation runs."""
+    try:
+        manager = ResultsManager()
+
+        # Get all runs
+        all_runs = manager.list_runs()
+
+        # Filter by dataset if requested
+        runs = (
+            [r for r in all_runs if r.dataset_version == dataset] if dataset else all_runs
+        )
+
+        if not runs:
+            if dataset:
+                console.print(f"[yellow]No runs found for dataset '{dataset}'[/yellow]")
+            else:
+                console.print("[yellow]No evaluation runs found[/yellow]")
+            return
+
+        # Display using formatter
+        format_run_list(runs, console, limit=limit)
+
+    except Exception as e:
+        console.print(f"[red]Error listing runs: {e}[/red]")
+        sys.exit(2)
+
+
+@app.command("show")
+def show_run(
+    run_id: str = typer.Argument(..., help="Run ID to display"),
+) -> None:
+    """Show detailed information about an evaluation run."""
+    try:
+        manager = ResultsManager()
+        summary = manager.get_run(run_id)
+
+        if summary is None:
+            console.print(f"[red]Run not found: {run_id}[/red]")
+            sys.exit(2)
+
+        # Display using formatter
+        format_run_summary(summary, console)
+
+    except RunNotFoundError as e:
+        console.print(f"[red]Run not found: {e}[/red]")
+        sys.exit(2)
+    except Exception as e:
+        console.print(f"[red]Error showing run: {e}[/red]")
+        sys.exit(2)
 
 
 if __name__ == "__main__":
