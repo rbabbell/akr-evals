@@ -2,12 +2,12 @@
 
 import streamlit as st
 
-from akr_evals.dashboard.pages import overview, run_detail
+from akr_evals.dashboard.pages import comparison, cost, overview, run_detail
 
 # Page configuration
 st.set_page_config(
     page_title="AKR-Evals Dashboard",
-    page_icon="=,",
+    page_icon="🔬",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -16,7 +16,7 @@ st.set_page_config(
 st.sidebar.title("AKR-Evals Dashboard")
 page = st.sidebar.radio(
     "Navigation",
-    ["Overview", "Run Details"],
+    ["Overview", "Run Details", "Comparison", "Cost Analysis"],
     index=0,
 )
 
@@ -25,3 +25,7 @@ if page == "Overview":
     overview.render()
 elif page == "Run Details":
     run_detail.render()
+elif page == "Comparison":
+    comparison.render()
+elif page == "Cost Analysis":
+    cost.render()

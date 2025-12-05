@@ -9,7 +9,7 @@ from akr_evals.core.results import ResultsManager
 
 def render() -> None:
     """Render the overview page."""
-    st.title("=, AKR-Evals Overview")
+    st.title("🔬 AKR-Evals Overview")
 
     # Initialize results manager
     manager = ResultsManager()
