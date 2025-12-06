@@ -26,6 +26,7 @@ dependencies = [
     "prometheus-client>=0.23.1",
     "scipy>=1.16.3",
     "streamlit>=1.52.0",
+    "langfuse>=3.10.5",
 ]
 
 [project.scripts]

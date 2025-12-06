@@ -11,6 +11,7 @@ from litellm import acompletion
 from pydantic import BaseModel
 
 from akr_evals.core.config import load_config
+from akr_evals.observability.langfuse import observe
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -122,6 +123,7 @@ class LLMClient:
             "claude-3-5-sonnet-20241022": {"input": 0.003, "output": 0.015},
         }
 
+    @observe(name="llm_complete")
     async def complete(
         self,
         prompt: str,

@@ -20,6 +20,12 @@ from akr_evals.core.schemas import (
     TestCase,
     TestResult,
 )
+from akr_evals.observability.langfuse import (
+    clear_trace_context,
+    flush,
+    init_langfuse,
+    set_trace_context,
+)
 
 logger = structlog.get_logger()
 
@@ -89,6 +95,13 @@ class EvalRunner:
         self.dataset_manager = dataset_manager if dataset_manager is not None else DatasetManager()
         self.evaluator = evaluator if evaluator is not None else build_default_evaluator()
         self.results_manager = results_manager if results_manager is not None else ResultsManager()
+
+        # Initialize LangFuse observability
+        init_langfuse(
+            public_key=self.config.langfuse_public_key,
+            secret_key=self.config.langfuse_secret_key,
+            enabled=self.config.langfuse.enabled,
+        )
 
         logger.info(
             "eval_runner_initialized",
@@ -170,6 +183,9 @@ class EvalRunner:
             even if the evaluation fails. Errors are captured in the result details.
         """
         timestamp = datetime.now(UTC)
+
+        # Set trace context for LangFuse observability
+        set_trace_context(run_id=run_id, test_case_id=test_case.id)
 
         try:
             # Query AKR
@@ -253,6 +269,10 @@ class EvalRunner:
                 judge_output_tokens=0,
                 judge_cost_usd=0.0,
             )
+
+        finally:
+            # Clear trace context after evaluation to prevent leakage
+            clear_trace_context()
 
     async def _evaluate_with_semaphore(
         self,
@@ -516,6 +536,9 @@ class EvalRunner:
                 run_id=run_id,
                 total_cost_usd=summary.total_cost_usd,
             )
+
+            # Flush LangFuse traces before returning
+            flush()
 
             return summary
 

@@ -107,6 +107,8 @@ class Settings(BaseSettings):
     # API keys - ONLY from environment variables
     openai_api_key: Annotated[str | None, Field(description="OpenAI API key")] = None
     anthropic_api_key: Annotated[str | None, Field(description="Anthropic API key")] = None
+    langfuse_public_key: Annotated[str | None, Field(description="LangFuse public key")] = None
+    langfuse_secret_key: Annotated[str | None, Field(description="LangFuse secret key")] = None
 
     @classmethod
     def from_yaml(cls, yaml_path: Path) -> "Settings":
@@ -158,6 +160,8 @@ class Settings(BaseSettings):
         # SECURITY: Remove API keys from YAML data (env-only)
         merged.pop("openai_api_key", None)
         merged.pop("anthropic_api_key", None)
+        merged.pop("langfuse_public_key", None)
+        merged.pop("langfuse_secret_key", None)
 
         # Handle nested configuration with double underscore delimiter
         for key, value in os.environ.items():

@@ -7,6 +7,7 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 from akr_evals.core.schemas import AKRResponse, EvaluatorResult, JudgeScore, TestCase
+from akr_evals.observability.langfuse import observe
 
 if TYPE_CHECKING:
     from akr_evals.llm import LLMClient
@@ -432,6 +433,7 @@ class LLMJudgeEvaluator(Evaluator):
                     f"{threshold_name} must be between 0.0 and 1.0, got {threshold_value}"
                 )
 
+    @observe(name="llm_judge_evaluate")
     async def evaluate(self, test_case: TestCase, response: AKRResponse) -> EvaluatorResult:
         """Evaluate response quality using LLM judge.
 
