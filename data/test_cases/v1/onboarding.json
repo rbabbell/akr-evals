@@ -1,0 +1,452 @@
+[
+  {
+    "id": "onb_001",
+    "category": "onboarding",
+    "query": "How do I set up my local development environment for the payments service?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "development environment",
+      "payments service",
+      "IDE setup",
+      "git workflow"
+    ],
+    "reference_answer": "To set up your local development environment for the payments service, follow these steps: 1. Clone the payments service repository from our GitHub. 2. Install the required dependencies listed in the README file. 3. Set up your IDE with the recommended plugins for code linting and formatting. 4. Configure your local environment variables as specified in the 'env.example' file. 5. Run the setup script provided in the 'scripts' directory to initialize the database and other services. For detailed instructions, refer to the 'Payments Service Setup Guide' in our internal documentation.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "onb_002",
+    "category": "onboarding",
+    "query": "What's the process for getting SSH access to production servers?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "SSH access",
+      "production servers",
+      "authentication",
+      "VPN"
+    ],
+    "reference_answer": "To gain SSH access to production servers, you need to follow these steps: 1. Ensure you have VPN access configured as per the 'VPN Setup Guide'. 2. Submit an access request through the internal access management system, specifying the servers you need access to. 3. Your request will be reviewed by the DevOps team. Once approved, you'll receive an email with instructions to set up your SSH keys. 4. Follow the instructions to add your public key to the authorized_keys file on the servers. If you encounter any issues, contact the DevOps team for assistance.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "onb_003",
+    "category": "onboarding",
+    "query": "Where can I find the coding standards for our Python backend?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "coding standards",
+      "Python backend",
+      "code style",
+      "linting"
+    ],
+    "reference_answer": "The coding standards for our Python backend are documented in the 'Python Coding Standards' section of the team wiki. This document covers our preferred code style, naming conventions, and best practices for writing clean and maintainable code. It also includes guidelines for using linters and formatters like Pylint and Black. You can access the document via the internal documentation portal under 'Development Guidelines'.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "onb_004",
+    "category": "onboarding",
+    "query": "How do I run the full test suite locally?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "test suite",
+      "local environment",
+      "unit tests",
+      "integration tests"
+    ],
+    "reference_answer": "To run the full test suite locally, follow these steps: 1. Ensure all dependencies are installed by running 'pip install -r requirements.txt'. 2. Set up your local database using the 'setup_db.sh' script. 3. Run unit tests using the command 'pytest tests/unit'. 4. For integration tests, use 'pytest tests/integration'. 5. If you encounter any issues, check the 'Testing Guide' in the documentation for troubleshooting tips. Make sure your local environment mirrors the test environment as closely as possible.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "onb_005",
+    "category": "onboarding",
+    "query": "How can I access the internal API documentation?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "API documentation",
+      "internal services",
+      "REST API",
+      "Swagger"
+    ],
+    "reference_answer": "The internal API documentation is available through our Swagger UI, which provides a comprehensive overview of all available endpoints, request parameters, and response formats. You can access it by navigating to 'http://internal-api-docs.company.com'. Ensure you are connected to the company VPN to access this resource. For more detailed information, refer to the 'API Documentation Access Guide' in the team wiki.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "onb_006",
+    "category": "onboarding",
+    "query": "What are the steps to deploy a new feature to staging?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "deployment",
+      "staging environment",
+      "CI/CD",
+      "feature branch"
+    ],
+    "reference_answer": "To deploy a new feature to the staging environment, follow these steps: 1. Ensure your feature branch is up-to-date with the main branch. 2. Push your changes to the remote repository. 3. Create a pull request and wait for code review approval. 4. Once approved, merge your feature branch into the staging branch. 5. The CI/CD pipeline will automatically trigger a deployment to the staging environment. Monitor the deployment logs for any errors. For detailed instructions, refer to the 'Deployment Process Guide' in the internal documentation.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "onb_007",
+    "category": "onboarding",
+    "query": "How do I request access to the JIRA project for our team?",
+    "expected_route": "jira",
+    "expected_entities": [
+      "JIRA",
+      "project access",
+      "team workflows",
+      "project management"
+    ],
+    "reference_answer": "To request access to the JIRA project for your team, follow these steps: 1. Log in to the JIRA portal using your company credentials. 2. Navigate to the 'Access Requests' section. 3. Fill out the access request form, specifying the project name and your role. 4. Submit the request for approval. Your team lead will review and approve your request. Once approved, you'll receive an email notification confirming your access. If you encounter any issues, contact the JIRA admin team for assistance.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "onb_008",
+    "category": "onboarding",
+    "query": "What tools do we use for continuous integration and deployment?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "continuous integration",
+      "deployment",
+      "CI/CD tools",
+      "Jenkins"
+    ],
+    "reference_answer": "Our team uses Jenkins for continuous integration and deployment. Jenkins automates the build, test, and deployment processes, ensuring that code changes are integrated smoothly and deployed efficiently. We also use Docker for containerization and Kubernetes for orchestration. For more information on how to set up and use these tools, refer to the 'CI/CD Tools Guide' in the internal documentation.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "onb_009",
+    "category": "onboarding",
+    "query": "How do I configure my IDE for our JavaScript frontend project?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "IDE setup",
+      "JavaScript frontend",
+      "code editor",
+      "VSCode"
+    ],
+    "reference_answer": "To configure your IDE for our JavaScript frontend project, follow these steps: 1. Install Visual Studio Code (VSCode) if you haven't already. 2. Install the recommended extensions: ESLint, Prettier, and JavaScript (ES6) code snippets. 3. Clone the frontend repository and open it in VSCode. 4. Configure the workspace settings to use Prettier for code formatting. 5. Set up ESLint to automatically lint your code on save. For detailed instructions, refer to the 'Frontend IDE Setup Guide' in the team wiki.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "onb_010",
+    "category": "onboarding",
+    "query": "Where can I find the architecture diagrams for our microservices?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "architecture diagrams",
+      "microservices",
+      "system design",
+      "service interactions"
+    ],
+    "reference_answer": "The architecture diagrams for our microservices are available in the 'Architecture Documentation' section of the internal documentation portal. These diagrams provide a visual representation of the system design, including service interactions, data flow, and dependencies. You can access them by navigating to the 'System Architecture' page. For a deeper understanding, refer to the accompanying documentation that explains each component in detail.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "onb_011",
+    "category": "onboarding",
+    "query": "How do I troubleshoot VPN connection issues?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "VPN",
+      "connection issues",
+      "network troubleshooting",
+      "authentication"
+    ],
+    "reference_answer": "To troubleshoot VPN connection issues, follow these steps: 1. Ensure your internet connection is stable. 2. Verify that your VPN client is up-to-date. 3. Check your VPN credentials and ensure they are correct. 4. If you receive an authentication error, reset your password and try again. 5. Consult the 'VPN Troubleshooting Guide' in the internal documentation for more detailed steps and common error codes. If the issue persists, contact the IT support team for further assistance.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "onb_012",
+    "category": "onboarding",
+    "query": "What is the process for submitting a bug report?",
+    "expected_route": "jira",
+    "expected_entities": [
+      "bug report",
+      "JIRA",
+      "issue tracking",
+      "project management"
+    ],
+    "reference_answer": "To submit a bug report, follow these steps: 1. Log in to the JIRA portal using your company credentials. 2. Navigate to the 'Create Issue' section. 3. Select 'Bug' as the issue type. 4. Fill out the bug report form, providing a detailed description, steps to reproduce, and any relevant screenshots or logs. 5. Assign the bug to the appropriate team or individual. 6. Submit the report for review. For more detailed instructions, refer to the 'Bug Reporting Guide' in the internal documentation.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "onb_013",
+    "category": "onboarding",
+    "query": "How do I integrate a new third-party API into our system?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "third-party API",
+      "integration",
+      "system architecture",
+      "API keys"
+    ],
+    "reference_answer": "Integrating a new third-party API into our system involves several steps: 1. Review the API documentation to understand its capabilities and limitations. 2. Obtain the necessary API keys and credentials from the third-party provider. 3. Design the integration architecture, considering how the API will interact with our existing services. 4. Implement the integration, ensuring proper error handling and logging. 5. Test the integration thoroughly in a staging environment before deploying to production. For complex integrations, consult with the system architect or a senior engineer for guidance.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "onb_014",
+    "category": "onboarding",
+    "query": "What is the process for code review in our team?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "code review",
+      "pull request",
+      "git workflow",
+      "team processes"
+    ],
+    "reference_answer": "Our code review process involves the following steps: 1. Create a pull request for your changes in the repository. 2. Add a detailed description of the changes and any relevant context. 3. Assign reviewers from your team, ensuring at least one senior engineer is included. 4. Reviewers will provide feedback and request changes if necessary. 5. Once all feedback is addressed, reviewers will approve the pull request. 6. Merge the pull request into the main branch. For more details, refer to the 'Code Review Process' document in the team wiki.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "onb_015",
+    "category": "onboarding",
+    "query": "How do I set up my email client for company emails?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "email client",
+      "company emails",
+      "IMAP",
+      "SMTP"
+    ],
+    "reference_answer": "To set up your email client for company emails, follow these steps: 1. Open your email client and navigate to the account settings. 2. Add a new account and select 'IMAP' as the account type. 3. Enter your company email address and password. 4. Configure the incoming server settings: IMAP server: imap.company.com, Port: 993, SSL: Yes. 5. Configure the outgoing server settings: SMTP server: smtp.company.com, Port: 587, SSL: Yes. 6. Save the settings and test the connection. For detailed instructions, refer to the 'Email Setup Guide' in the internal documentation.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "onb_016",
+    "category": "onboarding",
+    "query": "Where can I find the list of approved software for installation?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "approved software",
+      "installation",
+      "IT policies",
+      "software list"
+    ],
+    "reference_answer": "The list of approved software for installation is available in the 'IT Policies' section of the internal documentation portal. This list includes all software that has been vetted and approved by the IT department for use within the company. It covers various categories such as development tools, productivity software, and security applications. You can access it by navigating to the 'Approved Software List' page. If you need to install software not on the list, submit a request to the IT department for approval.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "onb_017",
+    "category": "onboarding",
+    "query": "How do I configure two-factor authentication for my company account?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "two-factor authentication",
+      "company account",
+      "security",
+      "authentication"
+    ],
+    "reference_answer": "To configure two-factor authentication for your company account, follow these steps: 1. Log in to the company portal using your credentials. 2. Navigate to the 'Security Settings' section. 3. Select 'Enable Two-Factor Authentication'. 4. Choose your preferred method: SMS, email, or authenticator app. 5. Follow the on-screen instructions to complete the setup. 6. Verify the setup by entering the code sent to your chosen method. For detailed instructions, refer to the 'Two-Factor Authentication Guide' in the internal documentation.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "onb_018",
+    "category": "onboarding",
+    "query": "What is the process for requesting a new development tool?",
+    "expected_route": "jira",
+    "expected_entities": [
+      "development tool",
+      "request process",
+      "IT policies",
+      "tool approval"
+    ],
+    "reference_answer": "To request a new development tool, follow these steps: 1. Log in to the JIRA portal using your company credentials. 2. Navigate to the 'Tool Requests' section. 3. Fill out the request form, providing details about the tool and its intended use. 4. Submit the request for review. The IT department will evaluate the request and determine if the tool meets security and compliance standards. 5. You will receive a notification once the request is approved or denied. For more detailed instructions, refer to the 'Tool Request Process' document in the internal documentation.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "onb_019",
+    "category": "onboarding",
+    "query": "How do I access the team calendar?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "team calendar",
+      "access",
+      "scheduling",
+      "meetings"
+    ],
+    "reference_answer": "To access the team calendar, follow these steps: 1. Open your company email client and navigate to the 'Calendar' section. 2. Ensure you are logged in with your company credentials. 3. Look for the 'Shared Calendars' option and select your team's calendar from the list. 4. You can view upcoming meetings, events, and deadlines. For more detailed instructions, refer to the 'Team Calendar Access Guide' in the internal documentation.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "onb_020",
+    "category": "onboarding",
+    "query": "What is the process for escalating a technical issue?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "technical issue",
+      "escalation process",
+      "support",
+      "troubleshooting"
+    ],
+    "reference_answer": "To escalate a technical issue, follow these steps: 1. Attempt to resolve the issue using available resources such as documentation and internal forums. 2. If the issue persists, contact your team lead or a senior engineer for assistance. 3. If further escalation is needed, submit a detailed report through the internal support portal, including all relevant information and troubleshooting steps taken. 4. The support team will review the report and escalate it to the appropriate department if necessary. For more detailed instructions, refer to the 'Issue Escalation Process' document in the internal documentation.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "onb_021",
+    "category": "onboarding",
+    "query": "How do I set up a virtual machine for testing?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "virtual machine",
+      "testing",
+      "VM setup",
+      "hypervisor"
+    ],
+    "reference_answer": "To set up a virtual machine for testing, follow these steps: 1. Install a hypervisor such as VirtualBox or VMware on your local machine. 2. Download the VM image from the internal repository. 3. Open the hypervisor and create a new virtual machine, selecting the downloaded image as the source. 4. Configure the VM settings, such as memory and CPU allocation, according to the testing requirements. 5. Start the VM and verify that it is functioning correctly. For detailed instructions, refer to the 'VM Setup Guide' in the internal documentation.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "onb_022",
+    "category": "onboarding",
+    "query": "Where can I find the list of team members and their roles?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "team members",
+      "roles",
+      "organization chart",
+      "contact information"
+    ],
+    "reference_answer": "The list of team members and their roles is available in the 'Team Directory' section of the internal documentation portal. This directory includes contact information, roles, and responsibilities for each team member. You can access it by navigating to the 'Organization Chart' page. For more detailed information, refer to the 'Team Directory Guide' in the internal documentation.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "onb_023",
+    "category": "onboarding",
+    "query": "How do I configure my local environment for the data analytics project?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "local environment",
+      "data analytics",
+      "Python",
+      "Jupyter Notebook"
+    ],
+    "reference_answer": "To configure your local environment for the data analytics project, follow these steps: 1. Install Python and Jupyter Notebook on your machine. 2. Clone the data analytics repository from our GitHub. 3. Create a virtual environment and activate it. 4. Install the required dependencies using 'pip install -r requirements.txt'. 5. Launch Jupyter Notebook and open the project files. For detailed instructions, refer to the 'Data Analytics Environment Setup Guide' in the internal documentation.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "onb_024",
+    "category": "onboarding",
+    "query": "What is the process for submitting a feature request?",
+    "expected_route": "jira",
+    "expected_entities": [
+      "feature request",
+      "JIRA",
+      "project management",
+      "product backlog"
+    ],
+    "reference_answer": "To submit a feature request, follow these steps: 1. Log in to the JIRA portal using your company credentials. 2. Navigate to the 'Create Issue' section. 3. Select 'Feature Request' as the issue type. 4. Fill out the request form, providing a detailed description and justification for the feature. 5. Submit the request for review. The product management team will evaluate the request and prioritize it in the product backlog. For more detailed instructions, refer to the 'Feature Request Process' document in the internal documentation.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "onb_025",
+    "category": "onboarding",
+    "query": "How do I set up my local environment for the infrastructure team?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "local environment",
+      "infrastructure team",
+      "Docker",
+      "Kubernetes"
+    ],
+    "reference_answer": "To set up your local environment for the infrastructure team, follow these steps: 1. Install Docker and Kubernetes on your machine. 2. Clone the infrastructure repository from our GitHub. 3. Set up your local Kubernetes cluster using Minikube or Kind. 4. Deploy the necessary services using the provided Helm charts. 5. Verify that all services are running correctly. For detailed instructions, refer to the 'Infrastructure Environment Setup Guide' in the internal documentation.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "onb_026",
+    "category": "onboarding",
+    "query": "What is the process for requesting a new hardware device?",
+    "expected_route": "jira",
+    "expected_entities": [
+      "hardware device",
+      "request process",
+      "IT policies",
+      "device approval"
+    ],
+    "reference_answer": "To request a new hardware device, follow these steps: 1. Log in to the JIRA portal using your company credentials. 2. Navigate to the 'Hardware Requests' section. 3. Fill out the request form, providing details about the device and its intended use. 4. Submit the request for review. The IT department will evaluate the request and determine if the device meets security and compliance standards. 5. You will receive a notification once the request is approved or denied. For more detailed instructions, refer to the 'Hardware Request Process' document in the internal documentation.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "onb_027",
+    "category": "onboarding",
+    "query": "How do I set up my local environment for the frontend team?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "local environment",
+      "frontend team",
+      "Node.js",
+      "React"
+    ],
+    "reference_answer": "To set up your local environment for the frontend team, follow these steps: 1. Install Node.js and npm on your machine. 2. Clone the frontend repository from our GitHub. 3. Install the required dependencies using 'npm install'. 4. Start the development server using 'npm start'. 5. Verify that the application is running correctly in your browser. For detailed instructions, refer to the 'Frontend Environment Setup Guide' in the internal documentation.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "onb_028",
+    "category": "onboarding",
+    "query": "What is the process for requesting a new software license?",
+    "expected_route": "jira",
+    "expected_entities": [
+      "software license",
+      "request process",
+      "IT policies",
+      "license approval"
+    ],
+    "reference_answer": "To request a new software license, follow these steps: 1. Log in to the JIRA portal using your company credentials. 2. Navigate to the 'License Requests' section. 3. Fill out the request form, providing details about the software and its intended use. 4. Submit the request for review. The IT department will evaluate the request and determine if the software meets security and compliance standards. 5. You will receive a notification once the request is approved or denied. For more detailed instructions, refer to the 'License Request Process' document in the internal documentation.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "onb_029",
+    "category": "onboarding",
+    "query": "How do I set up my local environment for the backend team?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "local environment",
+      "backend team",
+      "Java",
+      "Spring Boot"
+    ],
+    "reference_answer": "To set up your local environment for the backend team, follow these steps: 1. Install Java and Maven on your machine. 2. Clone the backend repository from our GitHub. 3. Import the project into your IDE, such as IntelliJ IDEA. 4. Build the project using 'mvn clean install'. 5. Run the application using 'mvn spring-boot:run'. For detailed instructions, refer to the 'Backend Environment Setup Guide' in the internal documentation.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "onb_030",
+    "category": "onboarding",
+    "query": "What is the process for requesting a new network access?",
+    "expected_route": "jira",
+    "expected_entities": [
+      "network access",
+      "request process",
+      "IT policies",
+      "access approval"
+    ],
+    "reference_answer": "To request new network access, follow these steps: 1. Log in to the JIRA portal using your company credentials. 2. Navigate to the 'Network Access Requests' section. 3. Fill out the request form, providing details about the network and its intended use. 4. Submit the request for review. The IT department will evaluate the request and determine if the access meets security and compliance standards. 5. You will receive a notification once the request is approved or denied. For more detailed instructions, refer to the 'Network Access Request Process' document in the internal documentation.",
+    "difficulty": "medium",
+    "metadata": {}
+  }
+]

@@ -1,0 +1,38 @@
+{
+  "version": "v1",
+  "created_at": "2025-12-06T06:17:13.875984+00:00",
+  "description": "Synthetic dataset generated with gpt-4o",
+  "generator_model": "gpt-4o",
+  "statistics": {
+    "total_test_cases": 150,
+    "categories": {
+      "onboarding": 30,
+      "debugging": 30,
+      "architecture": 30,
+      "incidents": 30,
+      "policy": 30
+    },
+    "difficulty_distribution": {
+      "easy": 49,
+      "medium": 77,
+      "hard": 24
+    },
+    "route_distribution": {
+      "doc": 87,
+      "expert": 28,
+      "jira": 13,
+      "code": 2,
+      "search": 20
+    },
+    "files": {
+      "metadata": "metadata.json",
+      "test_cases": [
+        "onboarding.json",
+        "debugging.json",
+        "architecture.json",
+        "incidents.json",
+        "policy.json"
+      ]
+    }
+  }
+}

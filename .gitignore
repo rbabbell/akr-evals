@@ -95,6 +95,8 @@ log/
 
 # Data directories (may contain large generated datasets)
 data/test_cases/*/
+# Exception: v1 is the golden test dataset (small, version-controlled)
+!data/test_cases/v1/
 data/eval_runs/
 data/exports/
 !data/test_cases/.gitkeep

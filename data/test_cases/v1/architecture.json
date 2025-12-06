@@ -1,0 +1,451 @@
+[
+  {
+    "id": "arc_001",
+    "category": "architecture",
+    "query": "How does our current microservices architecture handle service discovery?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "microservices",
+      "service discovery",
+      "architecture pattern"
+    ],
+    "reference_answer": "Our microservices architecture utilizes a service registry for service discovery. Each service registers itself with the registry upon startup, and other services query the registry to find the network locations of services they need to communicate with. This approach decouples the service location from the client, allowing for dynamic scaling and resilience. Refer to the architecture documentation for detailed diagrams and configuration settings.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "arc_002",
+    "category": "architecture",
+    "query": "What are the pros and cons of using a service mesh in our platform?",
+    "expected_route": "search",
+    "expected_entities": [
+      "service mesh",
+      "microservices",
+      "networking",
+      "load balancer"
+    ],
+    "reference_answer": "A service mesh provides a dedicated infrastructure layer for handling service-to-service communication, offering features like load balancing, service discovery, and security. Pros include improved observability, security, and traffic management. Cons can include increased complexity and resource overhead. For a deeper understanding, explore industry best practices and case studies on service mesh implementations.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "arc_003",
+    "category": "architecture",
+    "query": "Can you explain the data flow in our user analytics pipeline?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "data flow",
+      "user analytics",
+      "data warehouse",
+      "ETL"
+    ],
+    "reference_answer": "The user analytics pipeline begins with data collection from various user interactions, which are then processed through an ETL (Extract, Transform, Load) system. The transformed data is stored in our data warehouse, where it is available for analysis and reporting. The architecture documentation includes detailed flow diagrams and descriptions of each component involved in the pipeline.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "arc_004",
+    "category": "architecture",
+    "query": "Should we consider using GraphQL instead of REST for our new API?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "GraphQL",
+      "REST",
+      "API",
+      "data fetching"
+    ],
+    "reference_answer": "Switching from REST to GraphQL can offer more flexible data fetching, allowing clients to request exactly the data they need. This can reduce over-fetching and under-fetching issues common with REST. However, it also introduces complexity in terms of schema management and caching. An expert can help evaluate whether these trade-offs align with our project goals and existing infrastructure.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "arc_005",
+    "category": "architecture",
+    "query": "What caching strategy do we use for our web application?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "caching strategy",
+      "web application",
+      "performance",
+      "cache"
+    ],
+    "reference_answer": "Our web application employs a multi-layered caching strategy, including browser caching, CDN caching, and server-side caching using Redis. This approach helps reduce latency and improve performance by storing frequently accessed data closer to the user. Detailed configuration and performance metrics can be found in the architecture documentation.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "arc_006",
+    "category": "architecture",
+    "query": "How do we handle database sharding in our system?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "database sharding",
+      "scalability",
+      "data partitioning",
+      "database"
+    ],
+    "reference_answer": "Our system uses horizontal sharding to distribute data across multiple database instances. Each shard contains a subset of the data, which helps improve scalability and performance by reducing the load on any single database instance. The sharding logic is based on user ID, ensuring even distribution. Refer to the architecture documentation for detailed implementation and management strategies.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "arc_007",
+    "category": "architecture",
+    "query": "What are the key considerations for implementing an API gateway in our architecture?",
+    "expected_route": "search",
+    "expected_entities": [
+      "API gateway",
+      "microservices",
+      "security",
+      "traffic management"
+    ],
+    "reference_answer": "An API gateway acts as a single entry point for all client requests, providing features like request routing, authentication, and rate limiting. Key considerations include ensuring high availability, scalability, and security. It should also support logging and monitoring to track API usage and performance. Explore industry best practices and case studies to understand the trade-offs and benefits.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "arc_008",
+    "category": "architecture",
+    "query": "How does our system ensure data consistency across distributed services?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "data consistency",
+      "distributed systems",
+      "CAP theorem",
+      "eventual consistency"
+    ],
+    "reference_answer": "Ensuring data consistency in distributed systems involves trade-offs between consistency, availability, and partition tolerance (CAP theorem). Our system uses eventual consistency models with mechanisms like distributed transactions and consensus algorithms to maintain data integrity. An expert can provide insights into the specific techniques and tools we use to balance these trade-offs effectively.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "arc_009",
+    "category": "architecture",
+    "query": "What are the benefits of using a message queue for asynchronous processing?",
+    "expected_route": "search",
+    "expected_entities": [
+      "message queue",
+      "asynchronous processing",
+      "scalability",
+      "decoupling"
+    ],
+    "reference_answer": "Message queues enable asynchronous processing by decoupling the sender and receiver, allowing them to operate independently. This improves system scalability and resilience, as messages can be processed at different rates. Benefits include load leveling, fault tolerance, and improved responsiveness. Explore industry best practices for implementing message queues effectively.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "arc_010",
+    "category": "architecture",
+    "query": "How do we implement load balancing in our cloud infrastructure?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "load balancing",
+      "cloud infrastructure",
+      "scalability",
+      "traffic distribution"
+    ],
+    "reference_answer": "Our cloud infrastructure uses a combination of DNS-based and application-level load balancing to distribute incoming traffic across multiple servers. This ensures high availability and scalability by preventing any single server from becoming a bottleneck. The architecture documentation provides detailed configurations and diagrams of our load balancing setup.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "arc_011",
+    "category": "architecture",
+    "query": "What are the trade-offs between using a monolithic vs. microservices architecture?",
+    "expected_route": "search",
+    "expected_entities": [
+      "monolithic architecture",
+      "microservices",
+      "scalability",
+      "complexity"
+    ],
+    "reference_answer": "Monolithic architectures are simpler to develop and deploy but can become difficult to scale and maintain as the application grows. Microservices offer greater scalability and flexibility by breaking down the application into smaller, independent services. However, they introduce complexity in terms of service management and communication. Explore industry best practices to understand the trade-offs and decide which architecture suits your needs.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "arc_012",
+    "category": "architecture",
+    "query": "How does our system handle authentication and authorization?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "authentication",
+      "authorization",
+      "security",
+      "SSO"
+    ],
+    "reference_answer": "Our system uses OAuth 2.0 for authentication and role-based access control (RBAC) for authorization. Single Sign-On (SSO) is implemented to streamline user access across multiple services. The architecture documentation includes detailed flow diagrams and configuration settings for our authentication and authorization mechanisms.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "arc_013",
+    "category": "architecture",
+    "query": "What are the considerations for implementing a CI/CD pipeline in our architecture?",
+    "expected_route": "search",
+    "expected_entities": [
+      "CI/CD pipeline",
+      "automation",
+      "DevOps",
+      "deployment"
+    ],
+    "reference_answer": "Implementing a CI/CD pipeline involves automating the build, test, and deployment processes to improve software delivery speed and reliability. Key considerations include choosing the right tools, ensuring security and compliance, and integrating with existing systems. Explore industry best practices and case studies to understand the benefits and challenges of CI/CD implementation.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "arc_014",
+    "category": "architecture",
+    "query": "How do we ensure high availability in our system architecture?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "high availability",
+      "redundancy",
+      "failover",
+      "resilience"
+    ],
+    "reference_answer": "Our system architecture ensures high availability through redundancy and failover mechanisms. Critical components are replicated across multiple availability zones, and automated failover processes are in place to handle component failures. The architecture documentation provides detailed diagrams and descriptions of our high availability strategies.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "arc_015",
+    "category": "architecture",
+    "query": "What are the best practices for designing a scalable microservices architecture?",
+    "expected_route": "search",
+    "expected_entities": [
+      "scalable architecture",
+      "microservices",
+      "design patterns",
+      "scalability"
+    ],
+    "reference_answer": "Designing a scalable microservices architecture involves using design patterns like service decomposition, API gateways, and service mesh. Best practices include ensuring loose coupling, implementing effective service discovery, and using asynchronous communication. Explore industry case studies and guidelines to understand how to design a scalable and resilient microservices architecture.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "arc_016",
+    "category": "architecture",
+    "query": "How does our system handle data replication across regions?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "data replication",
+      "multi-region",
+      "consistency",
+      "latency"
+    ],
+    "reference_answer": "Our system uses asynchronous data replication to synchronize data across multiple regions. This approach minimizes latency and ensures data availability, although it may result in eventual consistency. The architecture documentation includes detailed configurations and diagrams of our data replication setup, including considerations for network latency and data consistency.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "arc_017",
+    "category": "architecture",
+    "query": "What are the key differences between using a relational and a NoSQL database in our architecture?",
+    "expected_route": "search",
+    "expected_entities": [
+      "relational database",
+      "NoSQL",
+      "data model",
+      "scalability"
+    ],
+    "reference_answer": "Relational databases use structured schemas and support ACID transactions, making them suitable for applications requiring complex queries and data integrity. NoSQL databases offer flexible schemas and horizontal scalability, making them ideal for handling large volumes of unstructured data. Explore industry best practices to understand the trade-offs and decide which database type suits your needs.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "arc_018",
+    "category": "architecture",
+    "query": "How do we implement security best practices in our cloud architecture?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "cloud security",
+      "best practices",
+      "encryption",
+      "access control"
+    ],
+    "reference_answer": "Our cloud architecture implements security best practices such as data encryption, network segmentation, and identity and access management (IAM). Regular security audits and vulnerability assessments are conducted to ensure compliance with industry standards. The architecture documentation provides detailed guidelines and configurations for implementing security best practices.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "arc_019",
+    "category": "architecture",
+    "query": "What are the challenges of migrating our monolithic application to a microservices architecture?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "monolithic application",
+      "microservices",
+      "migration",
+      "refactoring"
+    ],
+    "reference_answer": "Migrating from a monolithic application to a microservices architecture involves challenges such as service decomposition, data management, and inter-service communication. It requires careful planning and refactoring to ensure minimal disruption and maintain data integrity. An expert can provide insights into the migration process, including strategies for managing dependencies and ensuring a smooth transition.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "arc_020",
+    "category": "architecture",
+    "query": "How does our system handle API versioning?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "API versioning",
+      "backward compatibility",
+      "REST",
+      "API"
+    ],
+    "reference_answer": "Our system handles API versioning by using versioned endpoints, allowing clients to specify the API version they wish to use. This approach ensures backward compatibility and allows for incremental updates without disrupting existing clients. The architecture documentation includes detailed guidelines and examples of our API versioning strategy.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "arc_021",
+    "category": "architecture",
+    "query": "What are the considerations for implementing a hybrid cloud architecture?",
+    "expected_route": "search",
+    "expected_entities": [
+      "hybrid cloud",
+      "cloud architecture",
+      "integration",
+      "security"
+    ],
+    "reference_answer": "Implementing a hybrid cloud architecture involves integrating on-premises infrastructure with public cloud services. Key considerations include ensuring seamless data integration, maintaining security and compliance, and managing resource allocation. Explore industry best practices and case studies to understand the benefits and challenges of hybrid cloud implementation.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "arc_022",
+    "category": "architecture",
+    "query": "How do we ensure data privacy and compliance in our architecture?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "data privacy",
+      "compliance",
+      "GDPR",
+      "encryption"
+    ],
+    "reference_answer": "Our architecture ensures data privacy and compliance by implementing data encryption, access controls, and regular audits. We adhere to industry standards and regulations such as GDPR to protect user data. The architecture documentation provides detailed guidelines and configurations for ensuring data privacy and compliance.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "arc_023",
+    "category": "architecture",
+    "query": "What are the benefits of using containerization in our architecture?",
+    "expected_route": "search",
+    "expected_entities": [
+      "containerization",
+      "Docker",
+      "Kubernetes",
+      "scalability"
+    ],
+    "reference_answer": "Containerization offers benefits such as improved scalability, portability, and resource efficiency. Tools like Docker and Kubernetes enable consistent environments across development and production, simplifying deployment and scaling. Explore industry best practices and case studies to understand how containerization can enhance your architecture.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "arc_024",
+    "category": "architecture",
+    "query": "How does our system handle disaster recovery?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "disaster recovery",
+      "backup",
+      "redundancy",
+      "resilience"
+    ],
+    "reference_answer": "Our system handles disaster recovery through regular data backups, redundancy, and automated failover processes. Critical components are replicated across multiple availability zones to ensure resilience. The architecture documentation provides detailed guidelines and configurations for our disaster recovery strategies.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "arc_025",
+    "category": "architecture",
+    "query": "What are the key considerations for implementing a serverless architecture?",
+    "expected_route": "search",
+    "expected_entities": [
+      "serverless architecture",
+      "AWS Lambda",
+      "scalability",
+      "cost efficiency"
+    ],
+    "reference_answer": "Implementing a serverless architecture involves using services like AWS Lambda to run code without managing servers. Key considerations include understanding the event-driven model, managing cold starts, and optimizing for cost efficiency. Explore industry best practices and case studies to understand the benefits and challenges of serverless implementation.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "arc_026",
+    "category": "architecture",
+    "query": "How do we handle logging and monitoring in our architecture?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "logging",
+      "monitoring",
+      "observability",
+      "metrics"
+    ],
+    "reference_answer": "Our architecture uses centralized logging and monitoring tools to collect and analyze logs and metrics from all components. This approach provides observability into system performance and helps identify issues quickly. The architecture documentation includes detailed configurations and guidelines for our logging and monitoring setup.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "arc_027",
+    "category": "architecture",
+    "query": "What are the challenges of implementing a multi-cloud strategy?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "multi-cloud",
+      "cloud strategy",
+      "integration",
+      "cost management"
+    ],
+    "reference_answer": "Implementing a multi-cloud strategy involves challenges such as ensuring seamless integration, managing costs, and maintaining security across different cloud providers. It requires careful planning and management to avoid vendor lock-in and ensure interoperability. An expert can provide insights into the best practices and strategies for implementing a successful multi-cloud approach.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "arc_028",
+    "category": "architecture",
+    "query": "How does our system handle real-time data processing?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "real-time data processing",
+      "streaming",
+      "Apache Kafka",
+      "latency"
+    ],
+    "reference_answer": "Our system handles real-time data processing using Apache Kafka for data streaming and processing. This approach allows for low-latency data ingestion and processing, enabling real-time analytics and decision-making. The architecture documentation includes detailed configurations and diagrams of our real-time data processing setup.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "arc_029",
+    "category": "architecture",
+    "query": "What are the benefits of using a service-oriented architecture (SOA)?",
+    "expected_route": "search",
+    "expected_entities": [
+      "service-oriented architecture",
+      "SOA",
+      "reusability",
+      "interoperability"
+    ],
+    "reference_answer": "Service-oriented architecture (SOA) offers benefits such as improved reusability, interoperability, and flexibility. It allows for the integration of diverse services and systems, enabling more agile and scalable solutions. Explore industry best practices and case studies to understand how SOA can enhance your architecture.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "arc_030",
+    "category": "architecture",
+    "query": "How do we ensure scalability in our database architecture?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "scalability",
+      "database architecture",
+      "sharding",
+      "replication"
+    ],
+    "reference_answer": "Our database architecture ensures scalability through techniques like sharding and replication. Sharding distributes data across multiple database instances, while replication ensures data availability and redundancy. The architecture documentation provides detailed guidelines and configurations for implementing scalable database solutions.",
+    "difficulty": "easy",
+    "metadata": {}
+  }
+]

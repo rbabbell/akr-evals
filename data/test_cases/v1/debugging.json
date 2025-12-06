@@ -1,0 +1,450 @@
+[
+  {
+    "id": "dbg_001",
+    "category": "debugging",
+    "query": "Service is throwing 'Connection pool exhausted' errors - how do I fix this?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "connection pool",
+      "database connection",
+      "error handling"
+    ],
+    "reference_answer": "The 'Connection pool exhausted' error typically occurs when the number of database connections exceeds the configured limit. To resolve this, you can increase the connection pool size in your database configuration. Additionally, ensure that connections are properly closed after use to prevent leaks. Monitoring tools can help identify long-running queries that may be holding connections open.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_002",
+    "category": "debugging",
+    "query": "Getting intermittent 504 timeouts on the API gateway - where should I look?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "API gateway",
+      "timeout",
+      "monitoring",
+      "logging"
+    ],
+    "reference_answer": "504 Gateway Timeout errors usually indicate that the server did not receive a timely response from an upstream server. Start by checking the logs of the API gateway and the upstream services to identify any bottlenecks. Use monitoring tools to track response times and identify patterns. Consider increasing timeout settings or optimizing the performance of the upstream services.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_003",
+    "category": "debugging",
+    "query": "Why is the Redis cache returning stale data after deployments?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "Redis",
+      "cache",
+      "deployment",
+      "data consistency"
+    ],
+    "reference_answer": "Stale data in Redis after deployments can occur if the cache is not invalidated properly. Ensure that your deployment process includes steps to clear or update the cache. This can be done by setting appropriate TTLs or using cache invalidation strategies like cache busting. Check for any issues in the deployment scripts that might be skipping these steps.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_004",
+    "category": "debugging",
+    "query": "Memory usage keeps growing in the background worker - how to debug?",
+    "expected_route": "code",
+    "expected_entities": [
+      "memory leak",
+      "background worker",
+      "debugging tools",
+      "profiling"
+    ],
+    "reference_answer": "To debug memory leaks in a background worker, use profiling tools to monitor memory usage over time. Look for objects that are not being released and check for circular references. Review the code for any large data structures that are being retained unnecessarily. Consider using a memory profiler to identify the source of the leak and optimize the code to release resources promptly.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_005",
+    "category": "debugging",
+    "query": "How can I resolve 'Too many open files' error in my application?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "file descriptors",
+      "error handling",
+      "operating system limits"
+    ],
+    "reference_answer": "The 'Too many open files' error occurs when the application exceeds the file descriptor limit set by the operating system. To resolve this, you can increase the limit by modifying the ulimit settings. Additionally, ensure that your application is closing file descriptors properly after use. Use tools to monitor open files and identify any leaks.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_006",
+    "category": "debugging",
+    "query": "Our microservices are experiencing high latency - what should I check?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "microservices",
+      "latency",
+      "network",
+      "performance"
+    ],
+    "reference_answer": "High latency in microservices can be caused by network issues, inefficient code, or resource bottlenecks. Start by checking the network latency between services using tools like traceroute. Analyze the service logs for any slow operations or errors. Use performance monitoring tools to identify bottlenecks and optimize the code or infrastructure as needed.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_007",
+    "category": "debugging",
+    "query": "Why am I seeing 'NullPointerException' in my Java application?",
+    "expected_route": "search",
+    "expected_entities": [
+      "NullPointerException",
+      "Java",
+      "error handling",
+      "debugging"
+    ],
+    "reference_answer": "A 'NullPointerException' in Java occurs when the application attempts to use an object reference that has not been initialized. To resolve this, check the code for any variables that might be null and ensure they are properly initialized before use. Use debugging tools to trace the stack and identify the source of the exception.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_008",
+    "category": "debugging",
+    "query": "How do I fix 'CORS policy: No 'Access-Control-Allow-Origin' header' error?",
+    "expected_route": "search",
+    "expected_entities": [
+      "CORS",
+      "Access-Control-Allow-Origin",
+      "web development",
+      "HTTP headers"
+    ],
+    "reference_answer": "The 'CORS policy: No 'Access-Control-Allow-Origin' header' error occurs when a web application makes a request to a different domain without the appropriate CORS headers. To fix this, configure the server to include the 'Access-Control-Allow-Origin' header in the response. This can be done by setting the header in the server configuration or using middleware in your application.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_009",
+    "category": "debugging",
+    "query": "Our application is experiencing frequent GC pauses - how can I reduce them?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "garbage collection",
+      "GC pauses",
+      "Java",
+      "performance tuning"
+    ],
+    "reference_answer": "Frequent GC pauses can be reduced by tuning the garbage collector settings. In Java, you can adjust the heap size and use different garbage collection algorithms like G1 or ZGC. Analyze the GC logs to understand the pause times and adjust the settings accordingly. Consider optimizing the application code to reduce object creation and improve memory management.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_010",
+    "category": "debugging",
+    "query": "Why is my Python script running slower after the last update?",
+    "expected_route": "code",
+    "expected_entities": [
+      "Python",
+      "performance",
+      "profiling",
+      "code optimization"
+    ],
+    "reference_answer": "If your Python script is running slower after an update, use profiling tools to identify performance bottlenecks. Check for any changes in the code that might have introduced inefficiencies, such as nested loops or excessive I/O operations. Optimize the code by using more efficient data structures or algorithms. Consider using a Just-In-Time (JIT) compiler like PyPy for performance improvements.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_011",
+    "category": "debugging",
+    "query": "How can I troubleshoot 'Segmentation fault' in my C++ application?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "segmentation fault",
+      "C++",
+      "debugging",
+      "memory management"
+    ],
+    "reference_answer": "A 'Segmentation fault' in C++ usually occurs due to invalid memory access. Use a debugger like gdb to trace the program execution and identify the line of code causing the fault. Check for any out-of-bounds array access or dereferencing of null pointers. Ensure proper memory management by using smart pointers and avoiding manual memory allocation errors.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_012",
+    "category": "debugging",
+    "query": "What should I do if my Node.js server is crashing with 'Heap out of memory' error?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "Node.js",
+      "heap memory",
+      "memory management",
+      "error handling"
+    ],
+    "reference_answer": "The 'Heap out of memory' error in Node.js indicates that the application has exceeded the available memory. To resolve this, increase the memory limit by using the '--max-old-space-size' flag when starting the Node.js process. Additionally, review the code for memory leaks and optimize memory usage by using streams for large data processing.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_013",
+    "category": "debugging",
+    "query": "How do I resolve 'Permission denied' error when accessing a file in Linux?",
+    "expected_route": "search",
+    "expected_entities": [
+      "Linux",
+      "file permissions",
+      "error handling",
+      "chmod"
+    ],
+    "reference_answer": "The 'Permission denied' error in Linux occurs when the user does not have the necessary permissions to access a file. Use the 'ls -l' command to check the file permissions and the 'chmod' command to modify them. Ensure that the user has the appropriate read, write, or execute permissions as needed.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_014",
+    "category": "debugging",
+    "query": "Why is my Docker container not starting with 'No space left on device' error?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "Docker",
+      "storage",
+      "error handling",
+      "container"
+    ],
+    "reference_answer": "The 'No space left on device' error in Docker indicates that the host machine has run out of disk space. Check the disk usage with 'df -h' and clean up unused Docker images, containers, and volumes using 'docker system prune'. Consider increasing the disk space or moving Docker data to a larger partition.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_015",
+    "category": "debugging",
+    "query": "How can I fix 'SSL certificate problem: unable to get local issuer certificate' error?",
+    "expected_route": "search",
+    "expected_entities": [
+      "SSL",
+      "certificate",
+      "error handling",
+      "HTTPS"
+    ],
+    "reference_answer": "The 'SSL certificate problem: unable to get local issuer certificate' error occurs when the client cannot verify the server's certificate. Ensure that the certificate chain is complete and includes the root and intermediate certificates. Update the CA certificates on the client machine or configure the application to trust the server's certificate.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_016",
+    "category": "debugging",
+    "query": "Our application is experiencing deadlocks in the database - how to resolve?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "deadlock",
+      "database",
+      "transaction",
+      "concurrency"
+    ],
+    "reference_answer": "Deadlocks in a database occur when two or more transactions are waiting for each other to release locks. To resolve this, analyze the database logs to identify the queries involved in the deadlock. Optimize the queries to acquire locks in a consistent order and reduce the lock duration. Consider using database features like deadlock detection and resolution.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_017",
+    "category": "debugging",
+    "query": "Why is my application logging 'OutOfMemoryError' in Java?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "OutOfMemoryError",
+      "Java",
+      "memory management",
+      "heap"
+    ],
+    "reference_answer": "An 'OutOfMemoryError' in Java occurs when the JVM cannot allocate an object due to lack of memory. To resolve this, increase the heap size using the '-Xmx' option. Analyze the heap dump to identify memory leaks or excessive memory usage. Optimize the application code to reduce memory consumption and ensure proper object lifecycle management.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_018",
+    "category": "debugging",
+    "query": "How do I debug '502 Bad Gateway' errors in my Nginx server?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "502 Bad Gateway",
+      "Nginx",
+      "server",
+      "error handling"
+    ],
+    "reference_answer": "A '502 Bad Gateway' error in Nginx indicates that the server received an invalid response from an upstream server. Check the Nginx error logs for more details. Ensure that the upstream server is running and accessible. Verify the configuration settings in the Nginx configuration file and adjust the timeout settings if necessary.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_019",
+    "category": "debugging",
+    "query": "What steps should I take if my application is experiencing high CPU usage?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "CPU usage",
+      "performance",
+      "profiling",
+      "optimization"
+    ],
+    "reference_answer": "High CPU usage can be caused by inefficient code, infinite loops, or resource-intensive operations. Use profiling tools to identify the functions consuming the most CPU. Optimize the code by improving algorithms, reducing complexity, and parallelizing tasks if possible. Consider scaling the application horizontally to distribute the load.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_020",
+    "category": "debugging",
+    "query": "How can I resolve 'Address already in use' error when starting my server?",
+    "expected_route": "search",
+    "expected_entities": [
+      "network",
+      "port",
+      "server",
+      "error handling"
+    ],
+    "reference_answer": "The 'Address already in use' error occurs when a server tries to bind to a port that is already in use. Use the 'netstat' or 'lsof' command to identify the process using the port and terminate it if necessary. Ensure that the server is not already running or configure it to use a different port.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_021",
+    "category": "debugging",
+    "query": "Why is my application experiencing slow database queries?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "database",
+      "query optimization",
+      "performance",
+      "indexing"
+    ],
+    "reference_answer": "Slow database queries can be caused by inefficient query design, lack of indexing, or high load on the database server. Use query profiling tools to analyze the execution plan and identify bottlenecks. Optimize the queries by adding indexes, rewriting complex joins, and reducing the data set size. Consider scaling the database server or using caching to improve performance.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_022",
+    "category": "debugging",
+    "query": "How do I fix 'ModuleNotFoundError' in my Python project?",
+    "expected_route": "search",
+    "expected_entities": [
+      "Python",
+      "module",
+      "import",
+      "error handling"
+    ],
+    "reference_answer": "A 'ModuleNotFoundError' in Python occurs when the interpreter cannot find the specified module. Ensure that the module is installed in the environment by using 'pip install'. Check the PYTHONPATH environment variable and the import statements for any typos. If using virtual environments, ensure that the correct environment is activated.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_023",
+    "category": "debugging",
+    "query": "What should I do if my application is not responding to HTTP requests?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "HTTP",
+      "server",
+      "network",
+      "troubleshooting"
+    ],
+    "reference_answer": "If your application is not responding to HTTP requests, check the server logs for any errors or warnings. Use network diagnostic tools like 'ping' and 'traceroute' to ensure connectivity. Verify that the server is running and listening on the correct port. Check for any firewall rules or security settings that might be blocking the requests.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_024",
+    "category": "debugging",
+    "query": "How can I resolve 'SyntaxError: invalid syntax' in my Python script?",
+    "expected_route": "search",
+    "expected_entities": [
+      "Python",
+      "syntax",
+      "error handling",
+      "debugging"
+    ],
+    "reference_answer": "A 'SyntaxError: invalid syntax' in Python indicates a mistake in the code structure. Review the line of code mentioned in the error message for any typos or missing punctuation. Ensure that the code follows Python's syntax rules, such as proper indentation and use of colons. Use a linter or IDE to highlight syntax errors and provide suggestions.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_025",
+    "category": "debugging",
+    "query": "Why is my application experiencing frequent disconnections from the database?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "database",
+      "connection",
+      "network",
+      "troubleshooting"
+    ],
+    "reference_answer": "Frequent disconnections from the database can be caused by network issues, database server overload, or incorrect connection settings. Check the network stability and ensure that the database server is properly configured to handle the connection load. Review the application code for any connection leaks or improper handling of connection timeouts.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_026",
+    "category": "debugging",
+    "query": "How do I troubleshoot '403 Forbidden' errors in my web application?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "403 Forbidden",
+      "HTTP",
+      "web server",
+      "error handling"
+    ],
+    "reference_answer": "A '403 Forbidden' error indicates that the server is refusing to fulfill the request. Check the server logs for more details on the error. Ensure that the requested resource has the correct permissions and that the user has the necessary access rights. Verify the server configuration and any security settings that might be blocking the request.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_027",
+    "category": "debugging",
+    "query": "Why is my application not sending emails through the SMTP server?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "SMTP",
+      "email",
+      "server",
+      "troubleshooting"
+    ],
+    "reference_answer": "If your application is not sending emails through the SMTP server, check the server logs for any connection errors or authentication failures. Ensure that the SMTP server settings in the application are correct, including the server address, port, and credentials. Verify that the server is reachable and that there are no firewall rules blocking the connection.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_028",
+    "category": "debugging",
+    "query": "How can I fix 'TypeError: undefined is not a function' in JavaScript?",
+    "expected_route": "search",
+    "expected_entities": [
+      "JavaScript",
+      "TypeError",
+      "error handling",
+      "debugging"
+    ],
+    "reference_answer": "A 'TypeError: undefined is not a function' in JavaScript occurs when the code attempts to call a function that is not defined. Check the code for any typos in the function name or ensure that the function is properly defined before it is called. Use debugging tools to trace the execution flow and identify the source of the error.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_029",
+    "category": "debugging",
+    "query": "What should I do if my application is experiencing high memory usage in production?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "memory usage",
+      "production",
+      "profiling",
+      "optimization"
+    ],
+    "reference_answer": "High memory usage in production can lead to performance issues and crashes. Use profiling tools to monitor memory usage and identify any leaks or inefficient memory allocation. Optimize the application code to reduce memory consumption by using more efficient data structures and algorithms. Consider scaling the application horizontally to distribute the load.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "dbg_030",
+    "category": "debugging",
+    "query": "How do I resolve 'NameError: name is not defined' in Python?",
+    "expected_route": "search",
+    "expected_entities": [
+      "Python",
+      "NameError",
+      "error handling",
+      "debugging"
+    ],
+    "reference_answer": "A 'NameError: name is not defined' in Python occurs when the code references a variable or function that has not been defined. Check the code for any typos in the variable or function name. Ensure that the variable is defined before it is used and that the scope is correct. Use debugging tools to trace the execution flow and identify the source of the error.",
+    "difficulty": "easy",
+    "metadata": {}
+  }
+]

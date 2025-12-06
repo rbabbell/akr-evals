@@ -43,8 +43,10 @@ def get_instructor_client() -> instructor.Instructor:
 
     Note:
         This function is cached to avoid recreating the client on every call.
+        Uses JSON mode instead of function calling for better compatibility
+        with complex nested structures and long prompts.
     """
-    return instructor.from_litellm(acompletion)
+    return instructor.from_litellm(acompletion, mode=instructor.Mode.JSON)
 
 
 class LLMClient:

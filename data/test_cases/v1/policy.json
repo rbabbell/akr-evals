@@ -1,0 +1,451 @@
+[
+  {
+    "id": "pol_001",
+    "category": "policy",
+    "query": "What are the steps for getting approval to use a new open-source library in our project?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "open source license",
+      "approval process",
+      "compliance"
+    ],
+    "reference_answer": "To get approval for using a new open-source library, you need to follow these steps: 1) Review the library's license to ensure it complies with our company's open-source policy. 2) Submit a request through the internal approval system, including details about the library and its intended use. 3) The request will be reviewed by the compliance team, who will check for any potential legal or security issues. 4) Once approved, you will receive a confirmation email, and the library can be added to the project. For more details, refer to the Open Source Usage Policy document available on the intranet.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "pol_002",
+    "category": "policy",
+    "query": "Do we have specific GDPR requirements for storing user analytics data?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "GDPR",
+      "user analytics",
+      "data storage",
+      "compliance"
+    ],
+    "reference_answer": "Yes, our company has specific GDPR requirements for storing user analytics data. All data must be anonymized and stored in a secure, encrypted format. Access to this data is restricted to authorized personnel only. Additionally, users must be informed about data collection and provide explicit consent. For detailed guidelines, please refer to the GDPR Compliance Guide available in the compliance section of our internal documentation.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_003",
+    "category": "policy",
+    "query": "What security review is needed before deploying a new public API?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "security review",
+      "public API",
+      "deployment",
+      "access control"
+    ],
+    "reference_answer": "Before deploying a new public API, a comprehensive security review is required. This includes a threat assessment, vulnerability scanning, and penetration testing. The API must adhere to our security standards, including proper authentication and authorization mechanisms. The security team will conduct the review and provide a report with any necessary changes. For more information, consult the API Security Standards document.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_004",
+    "category": "policy",
+    "query": "What's the policy on rotating AWS credentials for production services?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "AWS credentials",
+      "credential rotation",
+      "production services",
+      "security policy"
+    ],
+    "reference_answer": "Our policy mandates that AWS credentials for production services must be rotated every 90 days. This is to ensure the security and integrity of our systems. The process involves generating new credentials, updating them in the relevant services, and securely storing them in our credential management system. Detailed instructions can be found in the AWS Credential Management Policy document.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "pol_005",
+    "category": "policy",
+    "query": "How do I request an exception to the standard code review process for an urgent fix?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "code review",
+      "exception request",
+      "urgent fix",
+      "approval process"
+    ],
+    "reference_answer": "To request an exception to the standard code review process for an urgent fix, you need to contact the engineering manager directly. Provide a detailed explanation of the urgency and potential impact if the fix is delayed. The manager will assess the situation and, if justified, will authorize a temporary bypass of the standard process. Ensure to document the exception and follow up with a retrospective review. For more guidance, consult the Code Review Exception Policy.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "pol_006",
+    "category": "policy",
+    "query": "What are the compliance requirements for handling PII in our applications?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "PII",
+      "compliance",
+      "data handling",
+      "privacy policy"
+    ],
+    "reference_answer": "Handling Personally Identifiable Information (PII) in our applications requires strict adherence to our data privacy and security policies. PII must be encrypted both in transit and at rest. Access is limited to authorized personnel, and regular audits are conducted to ensure compliance. Users must be informed about data collection practices and provide consent. For detailed requirements, refer to the PII Handling Compliance Guide.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_007",
+    "category": "policy",
+    "query": "Can I get a summary of our change management policy?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "change management",
+      "policy",
+      "approval process",
+      "deployment"
+    ],
+    "reference_answer": "Our change management policy outlines the procedures for managing changes to our IT systems. Key points include: 1) All changes must be documented and approved before implementation. 2) A risk assessment is required for each change. 3) Changes must be tested in a staging environment before deployment. 4) Post-implementation reviews are conducted to assess the impact. For a detailed summary, refer to the Change Management Policy document.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "pol_008",
+    "category": "policy",
+    "query": "What are the guidelines for conducting a security audit on our cloud infrastructure?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "security audit",
+      "cloud infrastructure",
+      "guidelines",
+      "compliance"
+    ],
+    "reference_answer": "Conducting a security audit on our cloud infrastructure involves several key steps: 1) Identify and document all cloud resources. 2) Perform a risk assessment to identify potential vulnerabilities. 3) Conduct vulnerability scans and penetration tests. 4) Review access controls and ensure compliance with security policies. 5) Document findings and recommend remediation actions. For detailed guidelines, refer to the Cloud Security Audit Guide.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_009",
+    "category": "policy",
+    "query": "How often should we review our data retention policy?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "data retention",
+      "policy review",
+      "compliance",
+      "data management"
+    ],
+    "reference_answer": "Our data retention policy should be reviewed annually to ensure compliance with legal and regulatory requirements. The review process involves assessing current data retention practices, updating retention schedules, and ensuring that data is securely archived or deleted as per policy. For more details, refer to the Data Retention Policy document.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "pol_010",
+    "category": "policy",
+    "query": "What is the process for reporting a data breach?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "data breach",
+      "reporting process",
+      "incident response",
+      "compliance"
+    ],
+    "reference_answer": "In the event of a data breach, it is crucial to follow the established reporting process: 1) Immediately notify the incident response team. 2) Document all relevant details, including the nature and scope of the breach. 3) The incident response team will assess the situation and take necessary actions to mitigate the impact. 4) A formal report must be submitted to the compliance officer within 24 hours. For more information, refer to the Data Breach Response Policy.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_011",
+    "category": "policy",
+    "query": "Are there any specific compliance checks required for deploying machine learning models?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "machine learning",
+      "compliance checks",
+      "deployment",
+      "AI ethics"
+    ],
+    "reference_answer": "Yes, deploying machine learning models requires specific compliance checks to ensure ethical and legal standards are met. These include: 1) Ensuring data used for training is compliant with privacy regulations. 2) Conducting bias and fairness assessments. 3) Implementing robust security measures to protect model integrity. 4) Documenting model decisions and maintaining transparency. For detailed compliance requirements, refer to the Machine Learning Deployment Compliance Guide.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_012",
+    "category": "policy",
+    "query": "What are the procedures for handling customer data under CCPA?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "CCPA",
+      "customer data",
+      "data handling",
+      "privacy policy"
+    ],
+    "reference_answer": "Under the California Consumer Privacy Act (CCPA), handling customer data involves several key procedures: 1) Inform customers about data collection practices and obtain consent. 2) Provide customers with the ability to access, delete, or opt-out of data sharing. 3) Ensure data is securely stored and access is restricted to authorized personnel. 4) Regularly review and update data handling practices to maintain compliance. For more information, refer to the CCPA Compliance Guide.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_013",
+    "category": "policy",
+    "query": "How do I submit a request for a new software tool to be added to our approved list?",
+    "expected_route": "jira",
+    "expected_entities": [
+      "software tool",
+      "request submission",
+      "approval process",
+      "compliance"
+    ],
+    "reference_answer": "To submit a request for a new software tool to be added to our approved list, follow these steps: 1) Complete the Software Tool Request Form available on the intranet. 2) Provide detailed information about the tool, including its purpose and any licensing requirements. 3) Submit the form through the JIRA system for review. 4) The request will be evaluated by the IT and compliance teams, and you will be notified of the decision. For more details, refer to the Software Approval Process document.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "pol_014",
+    "category": "policy",
+    "query": "What are the requirements for conducting a code review for a critical security patch?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "code review",
+      "security patch",
+      "requirements",
+      "compliance"
+    ],
+    "reference_answer": "Conducting a code review for a critical security patch requires adherence to specific requirements: 1) The review must be conducted by at least two senior engineers with security expertise. 2) The patch should be tested in a secure environment to ensure it does not introduce new vulnerabilities. 3) Documentation of the review process and findings is mandatory. 4) Approval from the security team is required before deployment. For more information, refer to the Security Patch Code Review Guidelines.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_015",
+    "category": "policy",
+    "query": "What is the escalation process for unresolved compliance issues?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "compliance issues",
+      "escalation process",
+      "resolution",
+      "policy"
+    ],
+    "reference_answer": "The escalation process for unresolved compliance issues involves several steps: 1) Document the issue and any attempts made to resolve it. 2) Notify the compliance officer and provide all relevant documentation. 3) The compliance officer will assess the issue and determine the appropriate course of action. 4) If necessary, the issue will be escalated to the compliance committee for further review. For more details, refer to the Compliance Escalation Policy.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_016",
+    "category": "policy",
+    "query": "How do we ensure compliance with international data transfer regulations?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "international data transfer",
+      "compliance",
+      "regulations",
+      "data protection"
+    ],
+    "reference_answer": "Ensuring compliance with international data transfer regulations involves several key practices: 1) Conducting a data transfer impact assessment to identify potential risks. 2) Implementing appropriate safeguards, such as standard contractual clauses or binding corporate rules. 3) Regularly reviewing and updating data transfer agreements to reflect changes in regulations. 4) Providing training to employees on data protection requirements. For more information, refer to the International Data Transfer Compliance Guide.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "pol_017",
+    "category": "policy",
+    "query": "What are the guidelines for using personal devices for work purposes?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "personal devices",
+      "work purposes",
+      "guidelines",
+      "BYOD policy"
+    ],
+    "reference_answer": "Our Bring Your Own Device (BYOD) policy outlines the guidelines for using personal devices for work purposes: 1) Devices must be registered with the IT department and meet security requirements. 2) Employees must install company-approved security software. 3) Access to sensitive data is restricted and monitored. 4) Employees are responsible for ensuring their devices are secure and up-to-date. For more details, refer to the BYOD Policy document.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "pol_018",
+    "category": "policy",
+    "query": "What is the process for requesting a data access audit?",
+    "expected_route": "jira",
+    "expected_entities": [
+      "data access",
+      "audit request",
+      "process",
+      "compliance"
+    ],
+    "reference_answer": "To request a data access audit, follow these steps: 1) Submit a Data Access Audit Request Form through the JIRA system. 2) Provide details about the data and the reason for the audit. 3) The request will be reviewed by the compliance team, who will schedule the audit. 4) You will receive a report with the audit findings and any recommended actions. For more information, refer to the Data Access Audit Policy.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_019",
+    "category": "policy",
+    "query": "How do I report a potential violation of our security policy?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "security policy",
+      "violation report",
+      "incident response",
+      "compliance"
+    ],
+    "reference_answer": "To report a potential violation of our security policy, follow these steps: 1) Immediately notify the security team via the incident reporting system. 2) Provide a detailed description of the violation, including any evidence. 3) The security team will investigate the report and take appropriate action. 4) You may be contacted for additional information during the investigation. For more details, refer to the Security Policy Violation Reporting Procedure.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "pol_020",
+    "category": "policy",
+    "query": "What are the requirements for encrypting sensitive data?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "encryption",
+      "sensitive data",
+      "requirements",
+      "security policy"
+    ],
+    "reference_answer": "Encrypting sensitive data is a critical requirement under our security policy. Key requirements include: 1) Use of strong encryption algorithms, such as AES-256. 2) Encryption of data both in transit and at rest. 3) Regular rotation of encryption keys. 4) Access to encrypted data is restricted to authorized personnel only. For more information, refer to the Data Encryption Policy document.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_021",
+    "category": "policy",
+    "query": "What is the policy on sharing company data with third-party vendors?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "company data",
+      "third-party vendors",
+      "sharing policy",
+      "compliance"
+    ],
+    "reference_answer": "Our policy on sharing company data with third-party vendors includes several key points: 1) Data sharing must be approved by the compliance team. 2) A data sharing agreement must be in place, outlining the terms and conditions. 3) Vendors must comply with our data protection standards. 4) Regular audits are conducted to ensure compliance. For more details, refer to the Third-Party Data Sharing Policy.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_022",
+    "category": "policy",
+    "query": "How do I request an exception to the data retention policy for a specific project?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "data retention",
+      "exception request",
+      "project",
+      "compliance"
+    ],
+    "reference_answer": "To request an exception to the data retention policy for a specific project, you need to submit a formal request to the compliance officer. Include a detailed justification for the exception, the data involved, and the proposed retention period. The compliance officer will review the request and consult with relevant stakeholders before making a decision. For more guidance, refer to the Data Retention Exception Policy.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "pol_023",
+    "category": "policy",
+    "query": "What are the procedures for conducting a risk assessment for a new IT system?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "risk assessment",
+      "IT system",
+      "procedures",
+      "compliance"
+    ],
+    "reference_answer": "Conducting a risk assessment for a new IT system involves several key procedures: 1) Identify potential risks and vulnerabilities associated with the system. 2) Evaluate the likelihood and impact of each risk. 3) Develop mitigation strategies to address identified risks. 4) Document the assessment and obtain approval from the risk management team. For more information, refer to the IT System Risk Assessment Guide.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_024",
+    "category": "policy",
+    "query": "What is the process for updating our security policies?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "security policies",
+      "update process",
+      "compliance",
+      "policy review"
+    ],
+    "reference_answer": "Updating our security policies involves a structured process: 1) Conduct a policy review to identify areas that need updating. 2) Draft proposed changes and circulate them for feedback from relevant stakeholders. 3) Finalize the changes and obtain approval from the compliance committee. 4) Communicate the updated policies to all employees and provide training if necessary. For more details, refer to the Security Policy Update Procedure.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_025",
+    "category": "policy",
+    "query": "How do we handle conflicts between different compliance requirements?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "compliance requirements",
+      "conflict resolution",
+      "policy",
+      "legal"
+    ],
+    "reference_answer": "Handling conflicts between different compliance requirements involves a careful analysis of the conflicting policies. The compliance team will review the requirements and consult with legal experts to determine the best course of action. In some cases, it may be necessary to seek an exception or modification to one of the requirements. For more guidance, refer to the Compliance Conflict Resolution Policy.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "pol_026",
+    "category": "policy",
+    "query": "What are the guidelines for conducting a privacy impact assessment?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "privacy impact assessment",
+      "guidelines",
+      "data protection",
+      "compliance"
+    ],
+    "reference_answer": "Conducting a privacy impact assessment involves several key guidelines: 1) Identify and document the personal data being processed. 2) Assess the potential impact on data subjects' privacy. 3) Identify and evaluate measures to mitigate privacy risks. 4) Document the assessment and obtain approval from the data protection officer. For more information, refer to the Privacy Impact Assessment Guidelines.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_027",
+    "category": "policy",
+    "query": "What is the process for obtaining approval for a new data processing activity?",
+    "expected_route": "jira",
+    "expected_entities": [
+      "data processing",
+      "approval process",
+      "compliance",
+      "policy"
+    ],
+    "reference_answer": "To obtain approval for a new data processing activity, follow these steps: 1) Complete the Data Processing Approval Form available on the intranet. 2) Provide detailed information about the data, processing activities, and compliance measures. 3) Submit the form through the JIRA system for review. 4) The request will be evaluated by the compliance team, and you will be notified of the decision. For more details, refer to the Data Processing Approval Policy.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_028",
+    "category": "policy",
+    "query": "How do I request a review of our current data protection measures?",
+    "expected_route": "jira",
+    "expected_entities": [
+      "data protection",
+      "review request",
+      "compliance",
+      "security"
+    ],
+    "reference_answer": "To request a review of our current data protection measures, submit a request through the JIRA system. Include details about the specific measures you want reviewed and any concerns you have. The request will be assigned to the data protection team, who will conduct the review and provide a report with their findings and recommendations. For more information, refer to the Data Protection Review Policy.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_029",
+    "category": "policy",
+    "query": "What are the procedures for handling a security incident?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "security incident",
+      "procedures",
+      "incident response",
+      "compliance"
+    ],
+    "reference_answer": "Handling a security incident involves several key procedures: 1) Immediately report the incident to the incident response team. 2) Contain the incident to prevent further damage. 3) Conduct a thorough investigation to determine the cause and impact. 4) Implement corrective actions to prevent recurrence. 5) Document the incident and report it to the compliance officer. For more information, refer to the Security Incident Response Procedures.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "pol_030",
+    "category": "policy",
+    "query": "How do we ensure compliance with industry-specific regulations?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "industry-specific regulations",
+      "compliance",
+      "policy",
+      "legal"
+    ],
+    "reference_answer": "Ensuring compliance with industry-specific regulations requires a comprehensive approach: 1) Regularly review and update policies to reflect changes in regulations. 2) Conduct training sessions for employees to ensure they understand compliance requirements. 3) Perform regular audits to assess compliance and identify areas for improvement. 4) Consult with legal experts to address any complex compliance issues. For more guidance, refer to the Industry-Specific Compliance Policy.",
+    "difficulty": "hard",
+    "metadata": {}
+  }
+]

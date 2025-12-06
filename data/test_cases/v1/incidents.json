@@ -1,0 +1,452 @@
+[
+  {
+    "id": "inc_001",
+    "category": "incidents",
+    "query": "Our API response times have doubled in the last hour. What should I check first?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "API",
+      "response time",
+      "monitoring",
+      "alerts"
+    ],
+    "reference_answer": "Start by checking the monitoring dashboards for any alerts related to the API. Look for any recent deployments or configuration changes that might have affected performance. Review the API logs for any errors or unusual patterns. If the issue persists, escalate to the on-call engineer for further investigation.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "inc_002",
+    "category": "incidents",
+    "query": "The web server is returning 503 errors. How do I troubleshoot this?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "503 error",
+      "web server",
+      "troubleshooting",
+      "logs"
+    ],
+    "reference_answer": "A 503 error indicates that the server is temporarily unable to handle the request. Check the server logs for any error messages or warnings. Verify that the server has sufficient resources (CPU, memory) and that there are no network issues. If the server is part of a load-balanced cluster, ensure that all nodes are healthy. Consult the runbook for specific troubleshooting steps.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "inc_003",
+    "category": "incidents",
+    "query": "Our service is experiencing a memory leak. What are the next steps?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "memory leak",
+      "service",
+      "diagnostics",
+      "profiling"
+    ],
+    "reference_answer": "Memory leaks can be challenging to diagnose. Begin by using a memory profiler to identify which parts of the code are consuming excessive memory. Check for any recent code changes that might have introduced the leak. If the issue is critical, escalate to a senior engineer with experience in memory management. Consider rolling back recent changes if the leak is severe.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_004",
+    "category": "incidents",
+    "query": "The database is experiencing high latency. What could be causing this?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "database",
+      "latency",
+      "performance",
+      "query optimization"
+    ],
+    "reference_answer": "High database latency can be caused by several factors, including inefficient queries, high load, or resource contention. Start by reviewing the slow query log to identify any queries that are taking longer than expected. Check the database server's resource usage (CPU, memory, I/O) and ensure that there are no network issues. Consult the performance tuning guide for optimization tips.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_005",
+    "category": "incidents",
+    "query": "We need to perform a database failover. What are the steps?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "database",
+      "failover",
+      "replica",
+      "high availability"
+    ],
+    "reference_answer": "To perform a database failover, first ensure that the replica is fully synchronized with the primary. Verify that all applications are prepared for the failover and that there is minimal impact on users. Follow the failover procedure outlined in the runbook, which includes promoting the replica to primary and updating application configurations. Monitor the system closely after the failover to ensure stability.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "inc_006",
+    "category": "incidents",
+    "query": "Our service is down due to a DDoS attack. How do we mitigate this?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "DDoS attack",
+      "mitigation",
+      "service",
+      "network security"
+    ],
+    "reference_answer": "Mitigating a DDoS attack requires immediate action. Start by enabling any DDoS protection services available, such as rate limiting or IP blocking. Work with the network security team to identify and block malicious traffic. If the attack is severe, consider engaging a third-party DDoS mitigation service. Communicate with stakeholders about the impact and expected resolution time.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "inc_007",
+    "category": "incidents",
+    "query": "The application is crashing after the latest deployment. What should I do?",
+    "expected_route": "jira",
+    "expected_entities": [
+      "application",
+      "crash",
+      "deployment",
+      "rollback"
+    ],
+    "reference_answer": "First, check the deployment logs for any errors or warnings. Review the application logs to identify the root cause of the crash. If the issue is related to a recent code change, consider rolling back the deployment to the previous stable version. Create a JIRA ticket to document the incident and involve the development team to investigate further.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_008",
+    "category": "incidents",
+    "query": "Who should I contact for a critical security vulnerability found in production?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "security vulnerability",
+      "production",
+      "escalation",
+      "security team"
+    ],
+    "reference_answer": "For a critical security vulnerability, immediately contact the security team. Use the escalation procedures outlined in the security incident response plan. Provide all relevant details about the vulnerability, including how it was discovered and any potential impact. Ensure that the vulnerability is documented in a secure manner and that access is restricted to authorized personnel only.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "inc_009",
+    "category": "incidents",
+    "query": "Our monitoring system is not sending alerts. How do I fix this?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "monitoring",
+      "alerts",
+      "system",
+      "troubleshooting"
+    ],
+    "reference_answer": "If the monitoring system is not sending alerts, first verify that the monitoring service is running and that there are no connectivity issues. Check the alerting configuration to ensure that it is set up correctly. Review the logs for any errors or warnings that might indicate a problem. Consult the monitoring system's troubleshooting guide for further steps.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "inc_010",
+    "category": "incidents",
+    "query": "There was a similar outage last quarter. Where can I find the postmortem?",
+    "expected_route": "jira",
+    "expected_entities": [
+      "outage",
+      "postmortem",
+      "incident",
+      "documentation"
+    ],
+    "reference_answer": "Postmortems for past incidents are typically documented in our incident management system. Search the JIRA project for the incident ticket from last quarter. The postmortem should be attached to the ticket or linked in the comments. Review the document to understand the root cause and any action items that were identified.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "inc_011",
+    "category": "incidents",
+    "query": "Our service is experiencing intermittent connectivity issues. What should I investigate?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "connectivity issues",
+      "service",
+      "network",
+      "diagnostics"
+    ],
+    "reference_answer": "Intermittent connectivity issues can be caused by network instability, DNS problems, or server overload. Start by checking the network status and any recent changes to the DNS configuration. Review the service logs for any patterns or errors that coincide with the connectivity issues. Use network diagnostic tools to trace the path and identify any bottlenecks.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_012",
+    "category": "incidents",
+    "query": "How do I escalate a critical bug affecting all users?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "critical bug",
+      "escalation",
+      "users",
+      "incident management"
+    ],
+    "reference_answer": "For a critical bug affecting all users, follow the escalation procedures in the incident management plan. Notify the on-call engineer and the incident response team immediately. Provide a detailed description of the bug, its impact, and any steps taken so far. Use the communication templates to inform stakeholders and coordinate a response.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "inc_013",
+    "category": "incidents",
+    "query": "The load balancer is not distributing traffic evenly. What could be wrong?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "load balancer",
+      "traffic distribution",
+      "network",
+      "configuration"
+    ],
+    "reference_answer": "Uneven traffic distribution by a load balancer can be caused by misconfiguration, server health issues, or network problems. Check the load balancer's configuration to ensure that it is set to distribute traffic evenly. Verify that all backend servers are healthy and capable of handling requests. Review network logs for any anomalies that might affect traffic flow.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_014",
+    "category": "incidents",
+    "query": "Our service is experiencing a spike in error rates. What should I do?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "error rates",
+      "service",
+      "monitoring",
+      "diagnostics"
+    ],
+    "reference_answer": "A spike in error rates can indicate a problem with the service or its dependencies. Start by reviewing the error logs to identify any common patterns or specific errors. Check the monitoring dashboards for any related alerts or anomalies. Investigate any recent changes to the service or its environment that might have contributed to the issue.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_015",
+    "category": "incidents",
+    "query": "How do I handle a cascading failure in our microservices architecture?",
+    "expected_route": "expert",
+    "expected_entities": [
+      "cascading failure",
+      "microservices",
+      "architecture",
+      "resilience"
+    ],
+    "reference_answer": "Cascading failures in a microservices architecture require a coordinated response. Begin by identifying the initial point of failure and its impact on downstream services. Use circuit breakers and retries to prevent further propagation. Work with the architecture team to implement resilience patterns, such as bulkheads and service isolation, to mitigate future incidents. Document the incident and any lessons learned.",
+    "difficulty": "hard",
+    "metadata": {}
+  },
+  {
+    "id": "inc_016",
+    "category": "incidents",
+    "query": "The application is experiencing high CPU usage. What should I check?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "CPU usage",
+      "application",
+      "performance",
+      "diagnostics"
+    ],
+    "reference_answer": "High CPU usage can be caused by inefficient code, resource-intensive operations, or external factors. Start by profiling the application to identify any hotspots or bottlenecks. Check for any recent code changes that might have affected performance. Review the server's resource usage and ensure that it is not being affected by other processes. Consult the performance optimization guide for further steps.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_017",
+    "category": "incidents",
+    "query": "Our service is down due to a failed deployment. How do I roll back?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "service",
+      "deployment",
+      "rollback",
+      "version control"
+    ],
+    "reference_answer": "To roll back a failed deployment, first identify the last known good version of the service. Use the version control system to revert the codebase to this version. Follow the rollback procedure outlined in the deployment runbook, which includes updating the deployment configuration and verifying the rollback. Monitor the service closely after the rollback to ensure stability.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "inc_018",
+    "category": "incidents",
+    "query": "The cache is not invalidating properly. What could be causing this?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "cache",
+      "invalidation",
+      "performance",
+      "configuration"
+    ],
+    "reference_answer": "Improper cache invalidation can be caused by configuration errors, logic flaws, or synchronization issues. Check the cache configuration to ensure that invalidation rules are set correctly. Review the application code to verify that cache invalidation logic is implemented properly. If the cache is distributed, ensure that all nodes are synchronized and that there are no network issues.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_019",
+    "category": "incidents",
+    "query": "Our service is experiencing a memory spike. What should I investigate?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "memory spike",
+      "service",
+      "diagnostics",
+      "profiling"
+    ],
+    "reference_answer": "A memory spike can be caused by memory leaks, inefficient data structures, or high load. Start by profiling the service to identify any memory-intensive operations. Check for any recent code changes that might have introduced memory issues. Review the server's resource usage and ensure that it is not being affected by other processes. Consult the memory management guide for further steps.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_020",
+    "category": "incidents",
+    "query": "The application is not responding to requests. What should I do?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "application",
+      "requests",
+      "troubleshooting",
+      "logs"
+    ],
+    "reference_answer": "If the application is not responding to requests, start by checking the application logs for any errors or warnings. Verify that the application server is running and that there are no connectivity issues. Check the server's resource usage (CPU, memory) and ensure that it is not being affected by other processes. Consult the troubleshooting guide for further steps.",
+    "difficulty": "easy",
+    "metadata": {}
+  },
+  {
+    "id": "inc_021",
+    "category": "incidents",
+    "query": "Our service is experiencing a high number of 500 errors. What should I check?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "500 error",
+      "service",
+      "troubleshooting",
+      "logs"
+    ],
+    "reference_answer": "A high number of 500 errors indicates a server-side issue. Start by reviewing the server logs to identify any common patterns or specific errors. Check for any recent code changes that might have introduced the issue. Verify that the server has sufficient resources (CPU, memory) and that there are no network issues. Consult the troubleshooting guide for further steps.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_022",
+    "category": "incidents",
+    "query": "The database is experiencing a deadlock. How do I resolve this?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "database",
+      "deadlock",
+      "resolution",
+      "transaction"
+    ],
+    "reference_answer": "To resolve a database deadlock, first identify the transactions involved in the deadlock. Use the database's deadlock detection tools to gather information about the conflicting transactions. Consider terminating one of the transactions to break the deadlock. Review the application code to ensure that transactions are being managed properly and that locks are being released in a timely manner.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_023",
+    "category": "incidents",
+    "query": "Our service is experiencing a high number of timeouts. What should I investigate?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "timeouts",
+      "service",
+      "performance",
+      "diagnostics"
+    ],
+    "reference_answer": "A high number of timeouts can be caused by network issues, server overload, or inefficient code. Start by checking the network status and any recent changes to the service configuration. Review the service logs for any patterns or errors that coincide with the timeouts. Use performance profiling tools to identify any bottlenecks or resource-intensive operations.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_024",
+    "category": "incidents",
+    "query": "The application is experiencing a high number of 404 errors. What could be wrong?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "404 error",
+      "application",
+      "troubleshooting",
+      "logs"
+    ],
+    "reference_answer": "A high number of 404 errors indicates that the application is unable to find the requested resources. Check the application logs for any patterns or specific errors. Verify that the URLs being requested are correct and that the resources are available. Review the server configuration to ensure that it is set up correctly. Consult the troubleshooting guide for further steps.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_025",
+    "category": "incidents",
+    "query": "Our service is experiencing a high number of 401 errors. What should I check?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "401 error",
+      "service",
+      "authentication",
+      "troubleshooting"
+    ],
+    "reference_answer": "A high number of 401 errors indicates an authentication issue. Start by reviewing the authentication logs to identify any patterns or specific errors. Check the authentication configuration to ensure that it is set up correctly. Verify that the authentication server is running and that there are no connectivity issues. Consult the troubleshooting guide for further steps.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_026",
+    "category": "incidents",
+    "query": "The application is experiencing a high number of 403 errors. What could be wrong?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "403 error",
+      "application",
+      "authorization",
+      "troubleshooting"
+    ],
+    "reference_answer": "A high number of 403 errors indicates an authorization issue. Check the application logs for any patterns or specific errors. Verify that the authorization configuration is set up correctly and that users have the necessary permissions. Review the server configuration to ensure that it is set up correctly. Consult the troubleshooting guide for further steps.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_027",
+    "category": "incidents",
+    "query": "Our service is experiencing a high number of 502 errors. What should I investigate?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "502 error",
+      "service",
+      "gateway",
+      "troubleshooting"
+    ],
+    "reference_answer": "A high number of 502 errors indicates a bad gateway issue. Start by checking the gateway logs for any patterns or specific errors. Verify that the backend servers are running and that there are no connectivity issues. Review the gateway configuration to ensure that it is set up correctly. Consult the troubleshooting guide for further steps.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_028",
+    "category": "incidents",
+    "query": "The application is experiencing a high number of 504 errors. What could be wrong?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "504 error",
+      "application",
+      "gateway",
+      "troubleshooting"
+    ],
+    "reference_answer": "A high number of 504 errors indicates a gateway timeout issue. Check the gateway logs for any patterns or specific errors. Verify that the backend servers are running and that there are no connectivity issues. Review the gateway configuration to ensure that it is set up correctly. Consult the troubleshooting guide for further steps.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_029",
+    "category": "incidents",
+    "query": "Our service is experiencing a high number of 503 errors. What should I check?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "503 error",
+      "service",
+      "availability",
+      "troubleshooting"
+    ],
+    "reference_answer": "A high number of 503 errors indicates that the server is temporarily unable to handle the request. Check the server logs for any error messages or warnings. Verify that the server has sufficient resources (CPU, memory) and that there are no network issues. If the server is part of a load-balanced cluster, ensure that all nodes are healthy. Consult the troubleshooting guide for further steps.",
+    "difficulty": "medium",
+    "metadata": {}
+  },
+  {
+    "id": "inc_030",
+    "category": "incidents",
+    "query": "The application is experiencing a high number of 500 errors. What could be wrong?",
+    "expected_route": "doc",
+    "expected_entities": [
+      "500 error",
+      "application",
+      "troubleshooting",
+      "logs"
+    ],
+    "reference_answer": "A high number of 500 errors indicates a server-side issue. Start by reviewing the server logs to identify any common patterns or specific errors. Check for any recent code changes that might have introduced the issue. Verify that the server has sufficient resources (CPU, memory) and that there are no network issues. Consult the troubleshooting guide for further steps.",
+    "difficulty": "medium",
+    "metadata": {}
+  }
+]
