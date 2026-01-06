@@ -351,7 +351,7 @@ This repository demonstrates the evaluation infrastructure architecture and capa
 
 ## 🏭 Production Context
 
-This is a representative implementation of an AI evaluation infrastructure I built as Engineering Manager to prevent quality regressions in production AI systems. The technical patterns, evaluation methodology, and implementation approach are authentic representations of production work, with proprietary business logic and company-specific details removed.
+This is a representative implementation of a production AI evaluation infrastructure I built that prevented quality regressions in AI systems. The technical patterns, evaluation methodology, and implementation approach are authentic representations of production work, with proprietary business logic and company-specific details removed.
 
 **Production Deployment:**
 - Deployed to production environment supporting AI-powered knowledge routing system
