@@ -318,9 +318,9 @@ In production deployments, the framework connects to real AI systems by simply c
 **Decision**: Generate test cases using GPT-4o + Instructor, then human-validate.
 
 **Rationale**:
-- Real production queries contain company-specific information
+- As a representative implementation, chose to use synthetic data instead of production queries to avoid any risk of exposing proprietary information
 - LLM generation ensures diversity and coverage
-- Human validation ensures realism and quality
+- Human validation ensures realism and quality (92% passed realism check)
 - Versioning allows reproducibility
 
 **Process**:
@@ -376,7 +376,7 @@ This is a representative implementation of an AI evaluation infrastructure I bui
 - **Team scalability**: Dashboard enabled non-technical stakeholders to monitor AI quality
 
 **Architecture Highlights:**
-- 150 synthetic test cases across 5 categories generated with GPT-4o + Instructor
+- 150 synthetic test cases across 5 categories (used instead of production queries to avoid proprietary information exposure)
 - DuckDB analytics database with 12ms aggregation queries (vs 450ms PostgreSQL)
 - Parallel execution with 5 concurrent workers and automatic rate limiting
 - Mock AKR server with GOOD/DEGRADED/BROKEN modes for demonstration

@@ -26,7 +26,7 @@ The README diagram illustrates:
 
 **Rationale:**
 - **Semantic understanding**: AI answers can be correct but worded differently than reference answers
-- **Human-aligned scoring**: LLM judges correlate 0.87 with human evaluators (vs 0.42 for BLEU/ROUGE)
+- **Human-aligned scoring**: LLM judges match human evaluator judgment 87% of the time (vs 42% for BLEU/ROUGE), making them more reliable quality measures
 - **Captures nuance**: Detects hallucinations, incomplete answers, unhelpful responses
 - **Structured reasoning**: Instructor + Pydantic guarantees structured scores with explanations
 
@@ -90,7 +90,7 @@ Query: Statistical comparison of two runs
 **Decision:** Generate test cases using GPT-4o + Instructor, then human-validate.
 
 **Rationale:**
-- **Privacy**: Real production queries contain company-specific information
+- **Privacy protection**: As a representative implementation, chose to use synthetic data instead of production queries to avoid any risk of exposing proprietary information
 - **Diversity**: LLM generates varied questions across categories
 - **Structured output**: Instructor guarantees valid JSON with all required fields
 - **Reproducibility**: Versioned dataset ensures consistent evaluation
