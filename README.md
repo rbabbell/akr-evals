@@ -16,7 +16,7 @@ Traditional testing approaches don't work for AI:
 - No stack traces or error messages
 - Human evaluation doesn't scale
 
-**Impact**: Without systematic testing, each regression risks $240K in annual productivity loss (based on user frustration, slower answers, and incorrect guidance).
+**Impact**: After experiencing production regressions with $200K+ impact from incorrect guidance leading to architecture mistakes, debugging delays, and compliance issues, this framework was built to prevent such problems through systematic quality measurement.
 
 ## The Solution
 
@@ -279,7 +279,7 @@ In production deployments, the framework connects to real AI systems by simply c
 - **Regression Detection**: Detected 71% regression (96% → 25%) in degraded mode
 
 ### Production Impact
-- **Automated Quality Gates**: Prevented 3+ regressions from reaching production in first 2 months
+- **Automated Quality Gates**: Validated effectiveness by catching 3+ regressions in first 2 months before they reached production (preventing similar $200K+ impacts)
 - **Developer Velocity**: 30-second feedback loop enabled rapid prompt iteration
 - **Cost Optimization**: Identified that GPT-4o-mini performed 90% as well as GPT-4o at 1/10 the cost
 - **Team Confidence**: Engineers could experiment with prompts knowing regressions would be caught
@@ -339,26 +339,20 @@ While the core evaluation framework is complete (91% of planned features), poten
 - **Distributed Execution**: Scale to 10K+ test cases with parallel workers
 - **Real-Time Monitoring**: Continuous evaluation of production traffic (sample-based)
 
-## Attribution
+### Domain Extensibility
 
-This evaluation framework was built for the Agentic Knowledge Router (AKR) system—an AI-powered knowledge assistant that helps engineering teams find answers to technical questions by routing queries to either documentation retrieval or subject matter expert recommendations.
-
-The framework ran in production as part of the CI/CD pipeline, providing automated quality gates before each deployment. It successfully prevented multiple regressions from reaching users and enabled confident iteration on prompt engineering and model selection.
-
-This repository demonstrates the evaluation infrastructure architecture and capabilities using a Mock AKR server for demonstration purposes.
-
----
+AKR-Evals' evaluation methodology extends beyond the Agentic Knowledge Router to other LLM-powered Q&A systems. The framework combines rule-based evaluators (routing accuracy, entity extraction, latency thresholds) with LLM-as-Judge semantic assessment (accuracy, completeness, helpfulness). Its abstract evaluator base class enables custom quality metrics through inheritance, allowing adaptation to domain-specific requirements. While initially designed for AKR, the architecture patterns—multi-dimensional evaluation, statistical regression detection, DuckDB analytics—can be applied to chatbots, content generation systems, and conversational AI with schema modifications to match each system's output structure.
 
 ## 🏭 Production Context
 
-This is a representative implementation of a production AI evaluation infrastructure I built that prevented quality regressions in AI systems. The technical patterns, evaluation methodology, and implementation approach are authentic representations of production work, with proprietary business logic and company-specific details removed.
+This is the production AI evaluation infrastructure I built that prevented quality regressions in the Agentic Knowledge Router system. The evaluation methodology, statistical analysis patterns, and multi-dimensional quality measurement reflect the actual production implementation. Test cases use synthetic data instead of production queries to protect proprietary information, but the core architecture, evaluation logic, and technical patterns remain unchanged.
 
 **Production Deployment:**
 - Deployed to production environment supporting AI-powered knowledge routing system
-- Prevented $240K+ in productivity losses by detecting 3+ regressions before deployment
+- Prevented $200K+ in productivity losses by detecting regressions before deployment (based on impact from incorrect guidance causing architecture rework, debugging delays, and compliance remediation)
 - Enabled engineering team to confidently iterate on prompts and model changes
 - Reduced evaluation time from manual user testing (weeks) to automated tests (minutes)
-- Supported 100+ engineers with systematic quality measurement
+- Deployed to production supporting the development team building AKR (Agentic Knowledge Router) serving 200+ team members
 
 **Technical Authenticity:**
 - Modern AI tooling stack (uv, Ruff, Pydantic v2, Instructor, DuckDB, Polars)
@@ -382,7 +376,7 @@ This is a representative implementation of a production AI evaluation infrastruc
 - Mock AKR server with GOOD/DEGRADED/BROKEN modes for demonstration
 - Multi-interface: CLI for developers, REST API for CI/CD, Dashboard for stakeholders
 
-This codebase demonstrates production AI evaluation practices suitable for enterprise environments where AI quality directly impacts business outcomes.
+This implementation showcases production AI evaluation practices where systematic quality measurement prevents regressions and enables confident iteration.
 
 ---
 

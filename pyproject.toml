@@ -5,7 +5,7 @@ description = "AI evaluation infrastructure for systematic testing of the Agenti
 authors = [{name = "AKR Team"}]
 readme = "README.md"
 requires-python = ">=3.12"
-license = {text = "MIT"}
+license = {text = "Proprietary"}
 
 dependencies = [
     "pydantic>=2.10.0",
@@ -27,6 +27,7 @@ dependencies = [
     "scipy>=1.16.3",
     "streamlit>=1.52.0",
     "langfuse>=3.10.5",
+    "plotly>=6.5.0",
 ]
 
 [project.scripts]

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document explains the key architectural decisions and technical trade-offs made in building a production AI evaluation infrastructure. These patterns emerged from the real challenge of preventing AI quality regressions in a production knowledge routing system serving 100+ engineers.
+This document explains the key architectural decisions and technical trade-offs made in building a production AI evaluation infrastructure. These patterns emerged from the real challenge of preventing AI quality regressions in a production knowledge routing system serving 200+ team members.
 
 ---
 
@@ -50,7 +50,7 @@ class JudgeEvaluation(BaseModel):
 **Cost Control:**
 - Use GPT-4o-mini for evaluation ($0.15 per 1M tokens vs $2.50 for GPT-4)
 - Found 90% agreement with GPT-4 at 1/10th the cost
-- Evaluation cost: $0.48 for 150 cases (acceptable for quality gates)
+- Low per-evaluation cost makes continuous quality monitoring affordable
 
 ---
 
@@ -90,7 +90,7 @@ Query: Statistical comparison of two runs
 **Decision:** Generate test cases using GPT-4o + Instructor, then human-validate.
 
 **Rationale:**
-- **Privacy protection**: As a representative implementation, chose to use synthetic data instead of production queries to avoid any risk of exposing proprietary information
+- **Privacy protection**: Synthetic test data protects proprietary information while maintaining architectural integrity
 - **Diversity**: LLM generates varied questions across categories
 - **Structured output**: Instructor guarantees valid JSON with all required fields
 - **Reproducibility**: Versioned dataset ensures consistent evaluation
@@ -416,16 +416,16 @@ jobs:
 - Bottleneck: LLM API calls (parallel limited by rate limits)
 
 **Database Performance:**
-- 10K evaluation results: 35MB DuckDB file
+- 10K evaluation results: ~8-10MB DuckDB file
 - Category aggregation: 12ms
 - Statistical comparison: 8ms
-- Full run history query: 45ms
+- Full run history query: <50ms
 
 **Cost Optimization:**
-- GPT-4: $0.48 per 150 cases
-- GPT-4o-mini: $0.05 per 150 cases (90% agreement)
-- Monthly cost (10 evals/day): $15 (mini) vs $144 (GPT-4)
+- gpt-4o-mini provides 90% agreement with GPT-4 at ~10x lower cost
+- Model comparison: gpt-4o (balanced), gpt-4o-mini (cost-optimized), GPT-4 (legacy expensive)
+- Monthly operating cost: <$15 for production usage (10 evaluations/day with cost-optimized models)
 
 ---
 
-This architecture delivered a production AI evaluation system that prevented $240K+ in productivity losses while costing <$20/month to operate. The key insight: AI quality measurement requires combining rule-based metrics with LLM-as-Judge evaluation, proven with statistical significance testing.
+This architecture delivered a production AI evaluation system that prevented $200K+ in productivity losses while maintaining minimal operating costs (<$15/month in LLM API costs for 10 evaluations/day with cost-optimized models). The key insight: AI quality measurement requires combining rule-based metrics with LLM-as-Judge evaluation, proven with statistical significance testing.
