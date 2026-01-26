@@ -1,6 +1,7 @@
 """Comparison page for side-by-side run analysis."""
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 from akr_evals.core.comparison import ComparisonEngine
@@ -84,11 +85,23 @@ def render() -> None:
         )
 
     with col2:
+        # Calculate percentage change for better clarity
+        # avg_score_delta is absolute difference (e.g., -0.204)
+        # Convert to percentage of baseline for intuitive display
+
+        # Fetch the run summaries to get baseline and comparison scores
+        baseline_run = results_manager.get_run(comparison.baseline_run_id)
+        comparison_run = results_manager.get_run(comparison.comparison_run_id)
+
+        baseline_score = baseline_run.avg_overall_score
+        comparison_score = comparison_run.avg_overall_score
+        score_pct_change = (comparison.avg_score_delta / baseline_score * 100) if baseline_score > 0 else 0
+
         delta_color = "off" if comparison.avg_score_delta == 0 else "normal"
         st.metric(
             "Avg Score Change",
-            f"{comparison.avg_score_delta:+.3f}",
-            delta=f"{comparison.avg_score_delta:+.3f}",
+            f"{score_pct_change:+.1f}%",
+            delta=f"{baseline_score:.3f} → {comparison_score:.3f}",
             delta_color=delta_color,
         )
 
@@ -106,15 +119,17 @@ def render() -> None:
     if comparison.is_significant:
         if comparison.pass_rate_delta < 0 or comparison.avg_score_delta < 0:
             st.error(
-                f"� **Regression Detected!** "
+                f"⚠️ **Regression Detected!** "
                 f"Pass rate changed by {comparison.pass_rate_delta:+.1f}% "
-                f"and average score changed by {comparison.avg_score_delta:+.3f}."
+                f"and quality score changed by {score_pct_change:+.1f}% "
+                f"({baseline_score:.3f} → {comparison_score:.3f})."
             )
         else:
             st.success(
-                f" **Improvement Detected!** "
+                f"✅ **Improvement Detected!** "
                 f"Pass rate changed by {comparison.pass_rate_delta:+.1f}% "
-                f"and average score changed by {comparison.avg_score_delta:+.3f}."
+                f"and quality score changed by {score_pct_change:+.1f}% "
+                f"({baseline_score:.3f} → {comparison_score:.3f})."
             )
 
     # Side-by-side category comparison
@@ -128,10 +143,28 @@ def render() -> None:
 
         category_df = pd.DataFrame(category_data)
 
-        # Display as bar chart
-        st.bar_chart(
-            category_df.set_index("Category")["Score Delta"],
+        # Display as bar chart with fixed height
+        fig = go.Figure()
+        colors = ["#EF5350" if delta < 0 else "#66BB6A" for delta in category_df["Score Delta"]]
+        fig.add_trace(
+            go.Bar(
+                x=category_df["Category"],
+                y=category_df["Score Delta"],
+                marker=dict(color=colors),
+                hovertemplate="<b>%{x}</b><br>Score Delta: %{y:+.3f}<extra></extra>",
+            )
+        )
+        fig.update_layout(
+            height=350,
+            xaxis_title="Category",
+            yaxis_title="Score Delta",
+            template="plotly_dark",
+            margin=dict(l=0, r=0, t=10, b=0),
+        )
+        st.plotly_chart(
+            fig,
             use_container_width=True,
+            config={"displayModeBar": False, "staticPlot": False},
         )
 
         # Display as table
@@ -146,20 +179,20 @@ def render() -> None:
     col1, col2 = st.columns(2)
 
     with col1:
-        st.write(f"**Passed � Failed ({len(comparison.passed_to_failed)})**")
+        st.write(f"**Passed → Failed ({len(comparison.passed_to_failed)})**")
         if comparison.passed_to_failed:
             for test_id in comparison.passed_to_failed[:10]:
-                st.text(f"L {test_id}")
+                st.text(f"❌ {test_id}")
             if len(comparison.passed_to_failed) > 10:
                 st.caption(f"... and {len(comparison.passed_to_failed) - 10} more")
         else:
             st.success("No regressions!")
 
     with col2:
-        st.write(f"**Failed � Passed ({len(comparison.failed_to_passed)})**")
+        st.write(f"**Failed → Passed ({len(comparison.failed_to_passed)})**")
         if comparison.failed_to_passed:
             for test_id in comparison.failed_to_passed[:10]:
-                st.text(f" {test_id}")
+                st.text(f"✅ {test_id}")
             if len(comparison.failed_to_passed) > 10:
                 st.caption(f"... and {len(comparison.failed_to_passed) - 10} more")
         else:

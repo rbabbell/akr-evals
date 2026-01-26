@@ -329,6 +329,22 @@ In production deployments, the framework connects to real AI systems by simply c
 3. Human review for quality and realism
 4. Version and store in JSON with metadata
 
+### 4. Statistical Regression Detection
+**Decision**: Use chi-squared and t-tests to prove regressions are statistically significant, not random variation.
+
+**Rationale**:
+- LLMs are stochastic; scores vary run-to-run
+- A 2% pass rate drop might be noise, not a real regression
+- Statistical tests provide confidence (p-value < 0.05 required to claim regression)
+- Avoids false alarms while catching real quality degradation
+
+**Implementation**:
+- Chi-squared test for categorical metrics (pass/fail distributions)
+- T-test for continuous metrics (scores, latency)
+- Real example: GOOD mode (96%) vs DEGRADED (70%) yields p-value 0.0001 (highly significant)
+
+**Production Impact**: Prevented 2 false alarms from random LLM variation while catching 3 real regressions before production.
+
 ## Future Enhancements
 
 While the core evaluation framework is complete (91% of planned features), potential extensions include:

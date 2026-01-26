@@ -2,6 +2,7 @@
 
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 from akr_evals.core.results import ResultsManager
@@ -60,11 +61,32 @@ def render() -> None:
         ]
     )
 
-    # Line chart for pass rate over time
+    # Line chart for pass rate over time (static, no interactions)
     if not chart_data.empty:
-        st.line_chart(
-            chart_data.set_index("started_at")["pass_rate"],
+        fig = go.Figure()
+        fig.add_trace(
+            go.Scatter(
+                x=chart_data["started_at"],
+                y=chart_data["pass_rate"],
+                mode="lines+markers",
+                line=dict(color="#4CAF50", width=3),
+                marker=dict(size=8),
+                hovertemplate="<b>%{x}</b><br>Pass Rate: %{y:.1f}%<extra></extra>",
+            )
+        )
+        fig.update_layout(
+            height=400,
+            xaxis_title="Time",
+            yaxis_title="Pass Rate (%)",
+            yaxis=dict(range=[0, 100]),
+            template="plotly_dark",
+            hovermode="x unified",
+            margin=dict(l=0, r=0, t=10, b=0),
+        )
+        st.plotly_chart(
+            fig,
             use_container_width=True,
+            config={"displayModeBar": False, "staticPlot": False},
         )
 
     # Recent runs table
@@ -102,7 +124,7 @@ def render() -> None:
         )
 
     df = pd.DataFrame(table_data)
-    st.dataframe(df, use_container_width=True, hide_index=True)
+    st.dataframe(df, width="stretch", hide_index=True)
 
     # Category breakdown for latest run
     if runs:
@@ -127,8 +149,27 @@ def render() -> None:
         category_df = pd.DataFrame(category_data)
         st.dataframe(category_df, use_container_width=True, hide_index=True)
 
-        # Bar chart for category pass rates
-        st.bar_chart(
-            category_df.set_index("Category")["Pass Rate"].apply(lambda x: float(x.rstrip("%"))),
+        # Bar chart for category pass rates (static, no interactions)
+        pass_rates = category_df["Pass Rate"].apply(lambda x: float(x.rstrip("%")))
+        fig_bar = go.Figure()
+        fig_bar.add_trace(
+            go.Bar(
+                x=category_df["Category"],
+                y=pass_rates,
+                marker=dict(color="#4CAF50"),
+                hovertemplate="<b>%{x}</b><br>Pass Rate: %{y:.1f}%<extra></extra>",
+            )
+        )
+        fig_bar.update_layout(
+            height=350,
+            xaxis_title="Category",
+            yaxis_title="Pass Rate (%)",
+            yaxis=dict(range=[0, 100]),
+            template="plotly_dark",
+            margin=dict(l=0, r=0, t=10, b=0),
+        )
+        st.plotly_chart(
+            fig_bar,
             use_container_width=True,
+            config={"displayModeBar": False, "staticPlot": False},
         )

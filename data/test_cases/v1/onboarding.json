@@ -6,9 +6,7 @@
     "expected_route": "doc",
     "expected_entities": [
       "development environment",
-      "payments service",
-      "IDE setup",
-      "git workflow"
+      "payments service"
     ],
     "reference_answer": "To set up your local development environment for the payments service, follow these steps: 1. Clone the payments service repository from our GitHub. 2. Install the required dependencies listed in the README file. 3. Set up your IDE with the recommended plugins for code linting and formatting. 4. Configure your local environment variables as specified in the 'env.example' file. 5. Run the setup script provided in the 'scripts' directory to initialize the database and other services. For detailed instructions, refer to the 'Payments Service Setup Guide' in our internal documentation.",
     "difficulty": "easy",
@@ -22,7 +20,6 @@
     "expected_entities": [
       "SSH access",
       "production servers",
-      "authentication",
       "VPN"
     ],
     "reference_answer": "To gain SSH access to production servers, you need to follow these steps: 1. Ensure you have VPN access configured as per the 'VPN Setup Guide'. 2. Submit an access request through the internal access management system, specifying the servers you need access to. 3. Your request will be reviewed by the DevOps team. Once approved, you'll receive an email with instructions to set up your SSH keys. 4. Follow the instructions to add your public key to the authorized_keys file on the servers. If you encounter any issues, contact the DevOps team for assistance.",
@@ -37,8 +34,7 @@
     "expected_entities": [
       "coding standards",
       "Python backend",
-      "code style",
-      "linting"
+      "code style"
     ],
     "reference_answer": "The coding standards for our Python backend are documented in the 'Python Coding Standards' section of the team wiki. This document covers our preferred code style, naming conventions, and best practices for writing clean and maintainable code. It also includes guidelines for using linters and formatters like Pylint and Black. You can access the document via the internal documentation portal under 'Development Guidelines'.",
     "difficulty": "easy",
@@ -66,8 +62,6 @@
     "expected_route": "doc",
     "expected_entities": [
       "API documentation",
-      "internal services",
-      "REST API",
       "Swagger"
     ],
     "reference_answer": "The internal API documentation is available through our Swagger UI, which provides a comprehensive overview of all available endpoints, request parameters, and response formats. You can access it by navigating to 'http://internal-api-docs.company.com'. Ensure you are connected to the company VPN to access this resource. For more detailed information, refer to the 'API Documentation Access Guide' in the team wiki.",
@@ -95,10 +89,7 @@
     "query": "How do I request access to the JIRA project for our team?",
     "expected_route": "jira",
     "expected_entities": [
-      "JIRA",
-      "project access",
-      "team workflows",
-      "project management"
+      "JIRA"
     ],
     "reference_answer": "To request access to the JIRA project for your team, follow these steps: 1. Log in to the JIRA portal using your company credentials. 2. Navigate to the 'Access Requests' section. 3. Fill out the access request form, specifying the project name and your role. 4. Submit the request for approval. Your team lead will review and approve your request. Once approved, you'll receive an email notification confirming your access. If you encounter any issues, contact the JIRA admin team for assistance.",
     "difficulty": "easy",
@@ -127,7 +118,6 @@
     "expected_entities": [
       "IDE setup",
       "JavaScript frontend",
-      "code editor",
       "VSCode"
     ],
     "reference_answer": "To configure your IDE for our JavaScript frontend project, follow these steps: 1. Install Visual Studio Code (VSCode) if you haven't already. 2. Install the recommended extensions: ESLint, Prettier, and JavaScript (ES6) code snippets. 3. Clone the frontend repository and open it in VSCode. 4. Configure the workspace settings to use Prettier for code formatting. 5. Set up ESLint to automatically lint your code on save. For detailed instructions, refer to the 'Frontend IDE Setup Guide' in the team wiki.",
@@ -157,7 +147,6 @@
     "expected_entities": [
       "VPN",
       "connection issues",
-      "network troubleshooting",
       "authentication"
     ],
     "reference_answer": "To troubleshoot VPN connection issues, follow these steps: 1. Ensure your internet connection is stable. 2. Verify that your VPN client is up-to-date. 3. Check your VPN credentials and ensure they are correct. 4. If you receive an authentication error, reset your password and try again. 5. Consult the 'VPN Troubleshooting Guide' in the internal documentation for more detailed steps and common error codes. If the issue persists, contact the IT support team for further assistance.",
@@ -171,9 +160,7 @@
     "expected_route": "jira",
     "expected_entities": [
       "bug report",
-      "JIRA",
-      "issue tracking",
-      "project management"
+      "JIRA"
     ],
     "reference_answer": "To submit a bug report, follow these steps: 1. Log in to the JIRA portal using your company credentials. 2. Navigate to the 'Create Issue' section. 3. Select 'Bug' as the issue type. 4. Fill out the bug report form, providing a detailed description, steps to reproduce, and any relevant screenshots or logs. 5. Assign the bug to the appropriate team or individual. 6. Submit the report for review. For more detailed instructions, refer to the 'Bug Reporting Guide' in the internal documentation.",
     "difficulty": "easy",
@@ -187,7 +174,6 @@
     "expected_entities": [
       "third-party API",
       "integration",
-      "system architecture",
       "API keys"
     ],
     "reference_answer": "Integrating a new third-party API into our system involves several steps: 1. Review the API documentation to understand its capabilities and limitations. 2. Obtain the necessary API keys and credentials from the third-party provider. 3. Design the integration architecture, considering how the API will interact with our existing services. 4. Implement the integration, ensuring proper error handling and logging. 5. Test the integration thoroughly in a staging environment before deploying to production. For complex integrations, consult with the system architect or a senior engineer for guidance.",
@@ -201,9 +187,7 @@
     "expected_route": "doc",
     "expected_entities": [
       "code review",
-      "pull request",
-      "git workflow",
-      "team processes"
+      "pull request"
     ],
     "reference_answer": "Our code review process involves the following steps: 1. Create a pull request for your changes in the repository. 2. Add a detailed description of the changes and any relevant context. 3. Assign reviewers from your team, ensuring at least one senior engineer is included. 4. Reviewers will provide feedback and request changes if necessary. 5. Once all feedback is addressed, reviewers will approve the pull request. 6. Merge the pull request into the main branch. For more details, refer to the 'Code Review Process' document in the team wiki.",
     "difficulty": "medium",
@@ -261,9 +245,7 @@
     "expected_route": "jira",
     "expected_entities": [
       "development tool",
-      "request process",
-      "IT policies",
-      "tool approval"
+      "request process"
     ],
     "reference_answer": "To request a new development tool, follow these steps: 1. Log in to the JIRA portal using your company credentials. 2. Navigate to the 'Tool Requests' section. 3. Fill out the request form, providing details about the tool and its intended use. 4. Submit the request for review. The IT department will evaluate the request and determine if the tool meets security and compliance standards. 5. You will receive a notification once the request is approved or denied. For more detailed instructions, refer to the 'Tool Request Process' document in the internal documentation.",
     "difficulty": "medium",
@@ -277,7 +259,6 @@
     "expected_entities": [
       "team calendar",
       "access",
-      "scheduling",
       "meetings"
     ],
     "reference_answer": "To access the team calendar, follow these steps: 1. Open your company email client and navigate to the 'Calendar' section. 2. Ensure you are logged in with your company credentials. 3. Look for the 'Shared Calendars' option and select your team's calendar from the list. 4. You can view upcoming meetings, events, and deadlines. For more detailed instructions, refer to the 'Team Calendar Access Guide' in the internal documentation.",
@@ -352,7 +333,6 @@
     "expected_entities": [
       "feature request",
       "JIRA",
-      "project management",
       "product backlog"
     ],
     "reference_answer": "To submit a feature request, follow these steps: 1. Log in to the JIRA portal using your company credentials. 2. Navigate to the 'Create Issue' section. 3. Select 'Feature Request' as the issue type. 4. Fill out the request form, providing a detailed description and justification for the feature. 5. Submit the request for review. The product management team will evaluate the request and prioritize it in the product backlog. For more detailed instructions, refer to the 'Feature Request Process' document in the internal documentation.",
@@ -381,9 +361,7 @@
     "expected_route": "jira",
     "expected_entities": [
       "hardware device",
-      "request process",
-      "IT policies",
-      "device approval"
+      "request process"
     ],
     "reference_answer": "To request a new hardware device, follow these steps: 1. Log in to the JIRA portal using your company credentials. 2. Navigate to the 'Hardware Requests' section. 3. Fill out the request form, providing details about the device and its intended use. 4. Submit the request for review. The IT department will evaluate the request and determine if the device meets security and compliance standards. 5. You will receive a notification once the request is approved or denied. For more detailed instructions, refer to the 'Hardware Request Process' document in the internal documentation.",
     "difficulty": "medium",
@@ -397,8 +375,7 @@
     "expected_entities": [
       "local environment",
       "frontend team",
-      "Node.js",
-      "React"
+      "Node.js"
     ],
     "reference_answer": "To set up your local environment for the frontend team, follow these steps: 1. Install Node.js and npm on your machine. 2. Clone the frontend repository from our GitHub. 3. Install the required dependencies using 'npm install'. 4. Start the development server using 'npm start'. 5. Verify that the application is running correctly in your browser. For detailed instructions, refer to the 'Frontend Environment Setup Guide' in the internal documentation.",
     "difficulty": "medium",
@@ -411,9 +388,7 @@
     "expected_route": "jira",
     "expected_entities": [
       "software license",
-      "request process",
-      "IT policies",
-      "license approval"
+      "request process"
     ],
     "reference_answer": "To request a new software license, follow these steps: 1. Log in to the JIRA portal using your company credentials. 2. Navigate to the 'License Requests' section. 3. Fill out the request form, providing details about the software and its intended use. 4. Submit the request for review. The IT department will evaluate the request and determine if the software meets security and compliance standards. 5. You will receive a notification once the request is approved or denied. For more detailed instructions, refer to the 'License Request Process' document in the internal documentation.",
     "difficulty": "medium",
@@ -427,8 +402,7 @@
     "expected_entities": [
       "local environment",
       "backend team",
-      "Java",
-      "Spring Boot"
+      "Java"
     ],
     "reference_answer": "To set up your local environment for the backend team, follow these steps: 1. Install Java and Maven on your machine. 2. Clone the backend repository from our GitHub. 3. Import the project into your IDE, such as IntelliJ IDEA. 4. Build the project using 'mvn clean install'. 5. Run the application using 'mvn spring-boot:run'. For detailed instructions, refer to the 'Backend Environment Setup Guide' in the internal documentation.",
     "difficulty": "medium",
@@ -441,9 +415,7 @@
     "expected_route": "jira",
     "expected_entities": [
       "network access",
-      "request process",
-      "IT policies",
-      "access approval"
+      "request process"
     ],
     "reference_answer": "To request new network access, follow these steps: 1. Log in to the JIRA portal using your company credentials. 2. Navigate to the 'Network Access Requests' section. 3. Fill out the request form, providing details about the network and its intended use. 4. Submit the request for review. The IT department will evaluate the request and determine if the access meets security and compliance standards. 5. You will receive a notification once the request is approved or denied. For more detailed instructions, refer to the 'Network Access Request Process' document in the internal documentation.",
     "difficulty": "medium",

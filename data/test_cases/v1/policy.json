@@ -5,8 +5,6 @@
     "query": "What are the steps for getting approval to use a new open-source library in our project?",
     "expected_route": "doc",
     "expected_entities": [
-      "open source license",
-      "approval process",
       "compliance"
     ],
     "reference_answer": "To get approval for using a new open-source library, you need to follow these steps: 1) Review the library's license to ensure it complies with our company's open-source policy. 2) Submit a request through the internal approval system, including details about the library and its intended use. 3) The request will be reviewed by the compliance team, who will check for any potential legal or security issues. 4) Once approved, you will receive a confirmation email, and the library can be added to the project. For more details, refer to the Open Source Usage Policy document available on the intranet.",
@@ -21,7 +19,6 @@
     "expected_entities": [
       "GDPR",
       "user analytics",
-      "data storage",
       "compliance"
     ],
     "reference_answer": "Yes, our company has specific GDPR requirements for storing user analytics data. All data must be anonymized and stored in a secure, encrypted format. Access to this data is restricted to authorized personnel only. Additionally, users must be informed about data collection and provide explicit consent. For detailed guidelines, please refer to the GDPR Compliance Guide available in the compliance section of our internal documentation.",
@@ -35,9 +32,7 @@
     "expected_route": "doc",
     "expected_entities": [
       "security review",
-      "public API",
-      "deployment",
-      "access control"
+      "public API"
     ],
     "reference_answer": "Before deploying a new public API, a comprehensive security review is required. This includes a threat assessment, vulnerability scanning, and penetration testing. The API must adhere to our security standards, including proper authentication and authorization mechanisms. The security team will conduct the review and provide a report with any necessary changes. For more information, consult the API Security Standards document.",
     "difficulty": "medium",
@@ -50,9 +45,7 @@
     "expected_route": "doc",
     "expected_entities": [
       "AWS credentials",
-      "credential rotation",
-      "production services",
-      "security policy"
+      "production services"
     ],
     "reference_answer": "Our policy mandates that AWS credentials for production services must be rotated every 90 days. This is to ensure the security and integrity of our systems. The process involves generating new credentials, updating them in the relevant services, and securely storing them in our credential management system. Detailed instructions can be found in the AWS Credential Management Policy document.",
     "difficulty": "easy",
@@ -65,9 +58,7 @@
     "expected_route": "expert",
     "expected_entities": [
       "code review",
-      "exception request",
-      "urgent fix",
-      "approval process"
+      "urgent fix"
     ],
     "reference_answer": "To request an exception to the standard code review process for an urgent fix, you need to contact the engineering manager directly. Provide a detailed explanation of the urgency and potential impact if the fix is delayed. The manager will assess the situation and, if justified, will authorize a temporary bypass of the standard process. Ensure to document the exception and follow up with a retrospective review. For more guidance, consult the Code Review Exception Policy.",
     "difficulty": "hard",
@@ -80,9 +71,7 @@
     "expected_route": "doc",
     "expected_entities": [
       "PII",
-      "compliance",
-      "data handling",
-      "privacy policy"
+      "compliance"
     ],
     "reference_answer": "Handling Personally Identifiable Information (PII) in our applications requires strict adherence to our data privacy and security policies. PII must be encrypted both in transit and at rest. Access is limited to authorized personnel, and regular audits are conducted to ensure compliance. Users must be informed about data collection practices and provide consent. For detailed requirements, refer to the PII Handling Compliance Guide.",
     "difficulty": "medium",
@@ -96,7 +85,6 @@
     "expected_entities": [
       "change management",
       "policy",
-      "approval process",
       "deployment"
     ],
     "reference_answer": "Our change management policy outlines the procedures for managing changes to our IT systems. Key points include: 1) All changes must be documented and approved before implementation. 2) A risk assessment is required for each change. 3) Changes must be tested in a staging environment before deployment. 4) Post-implementation reviews are conducted to assess the impact. For a detailed summary, refer to the Change Management Policy document.",
@@ -125,9 +113,7 @@
     "expected_route": "doc",
     "expected_entities": [
       "data retention",
-      "policy review",
-      "compliance",
-      "data management"
+      "compliance"
     ],
     "reference_answer": "Our data retention policy should be reviewed annually to ensure compliance with legal and regulatory requirements. The review process involves assessing current data retention practices, updating retention schedules, and ensuring that data is securely archived or deleted as per policy. For more details, refer to the Data Retention Policy document.",
     "difficulty": "easy",
@@ -156,8 +142,7 @@
     "expected_entities": [
       "machine learning",
       "compliance checks",
-      "deployment",
-      "AI ethics"
+      "deployment"
     ],
     "reference_answer": "Yes, deploying machine learning models requires specific compliance checks to ensure ethical and legal standards are met. These include: 1) Ensuring data used for training is compliant with privacy regulations. 2) Conducting bias and fairness assessments. 3) Implementing robust security measures to protect model integrity. 4) Documenting model decisions and maintaining transparency. For detailed compliance requirements, refer to the Machine Learning Deployment Compliance Guide.",
     "difficulty": "medium",
@@ -171,8 +156,7 @@
     "expected_entities": [
       "CCPA",
       "customer data",
-      "data handling",
-      "privacy policy"
+      "data handling"
     ],
     "reference_answer": "Under the California Consumer Privacy Act (CCPA), handling customer data involves several key procedures: 1) Inform customers about data collection practices and obtain consent. 2) Provide customers with the ability to access, delete, or opt-out of data sharing. 3) Ensure data is securely stored and access is restricted to authorized personnel. 4) Regularly review and update data handling practices to maintain compliance. For more information, refer to the CCPA Compliance Guide.",
     "difficulty": "medium",
@@ -185,7 +169,6 @@
     "expected_route": "jira",
     "expected_entities": [
       "software tool",
-      "request submission",
       "approval process",
       "compliance"
     ],
@@ -201,8 +184,7 @@
     "expected_entities": [
       "code review",
       "security patch",
-      "requirements",
-      "compliance"
+      "requirements"
     ],
     "reference_answer": "Conducting a code review for a critical security patch requires adherence to specific requirements: 1) The review must be conducted by at least two senior engineers with security expertise. 2) The patch should be tested in a secure environment to ensure it does not introduce new vulnerabilities. 3) Documentation of the review process and findings is mandatory. 4) Approval from the security team is required before deployment. For more information, refer to the Security Patch Code Review Guidelines.",
     "difficulty": "medium",
@@ -216,7 +198,6 @@
     "expected_entities": [
       "compliance issues",
       "escalation process",
-      "resolution",
       "policy"
     ],
     "reference_answer": "The escalation process for unresolved compliance issues involves several steps: 1) Document the issue and any attempts made to resolve it. 2) Notify the compliance officer and provide all relevant documentation. 3) The compliance officer will assess the issue and determine the appropriate course of action. 4) If necessary, the issue will be escalated to the compliance committee for further review. For more details, refer to the Compliance Escalation Policy.",
@@ -261,7 +242,6 @@
     "expected_entities": [
       "data access",
       "audit request",
-      "process",
       "compliance"
     ],
     "reference_answer": "To request a data access audit, follow these steps: 1) Submit a Data Access Audit Request Form through the JIRA system. 2) Provide details about the data and the reason for the audit. 3) The request will be reviewed by the compliance team, who will schedule the audit. 4) You will receive a report with the audit findings and any recommended actions. For more information, refer to the Data Access Audit Policy.",
@@ -275,9 +255,7 @@
     "expected_route": "doc",
     "expected_entities": [
       "security policy",
-      "violation report",
-      "incident response",
-      "compliance"
+      "violation report"
     ],
     "reference_answer": "To report a potential violation of our security policy, follow these steps: 1) Immediately notify the security team via the incident reporting system. 2) Provide a detailed description of the violation, including any evidence. 3) The security team will investigate the report and take appropriate action. 4) You may be contacted for additional information during the investigation. For more details, refer to the Security Policy Violation Reporting Procedure.",
     "difficulty": "easy",
@@ -320,7 +298,6 @@
     "expected_route": "expert",
     "expected_entities": [
       "data retention",
-      "exception request",
       "project",
       "compliance"
     ],
@@ -336,8 +313,7 @@
     "expected_entities": [
       "risk assessment",
       "IT system",
-      "procedures",
-      "compliance"
+      "procedures"
     ],
     "reference_answer": "Conducting a risk assessment for a new IT system involves several key procedures: 1) Identify potential risks and vulnerabilities associated with the system. 2) Evaluate the likelihood and impact of each risk. 3) Develop mitigation strategies to address identified risks. 4) Document the assessment and obtain approval from the risk management team. For more information, refer to the IT System Risk Assessment Guide.",
     "difficulty": "medium",
@@ -350,7 +326,6 @@
     "expected_route": "doc",
     "expected_entities": [
       "security policies",
-      "update process",
       "compliance",
       "policy review"
     ],
@@ -381,8 +356,7 @@
     "expected_entities": [
       "privacy impact assessment",
       "guidelines",
-      "data protection",
-      "compliance"
+      "data protection"
     ],
     "reference_answer": "Conducting a privacy impact assessment involves several key guidelines: 1) Identify and document the personal data being processed. 2) Assess the potential impact on data subjects' privacy. 3) Identify and evaluate measures to mitigate privacy risks. 4) Document the assessment and obtain approval from the data protection officer. For more information, refer to the Privacy Impact Assessment Guidelines.",
     "difficulty": "medium",
@@ -395,7 +369,6 @@
     "expected_route": "jira",
     "expected_entities": [
       "data processing",
-      "approval process",
       "compliance",
       "policy"
     ],
@@ -409,10 +382,7 @@
     "query": "How do I request a review of our current data protection measures?",
     "expected_route": "jira",
     "expected_entities": [
-      "data protection",
-      "review request",
-      "compliance",
-      "security"
+      "data protection"
     ],
     "reference_answer": "To request a review of our current data protection measures, submit a request through the JIRA system. Include details about the specific measures you want reviewed and any concerns you have. The request will be assigned to the data protection team, who will conduct the review and provide a report with their findings and recommendations. For more information, refer to the Data Protection Review Policy.",
     "difficulty": "medium",

@@ -110,11 +110,20 @@ class EvalRunner:
             timeout=http_timeout,
         )
 
-    async def _query_akr(self, query: str) -> AKRResponse:
+    async def _query_akr(
+        self,
+        query: str,
+        golden_answer: str | None = None,
+        expected_route: str | None = None,
+        expected_entities: list[str] | None = None,
+    ) -> AKRResponse:
         """Query the AKR endpoint.
 
         Args:
             query: User query to send to AKR
+            golden_answer: Optional golden answer for Mock AKR controlled testing
+            expected_route: Optional expected route for Mock AKR controlled testing
+            expected_entities: Optional expected entities for Mock AKR entity-aware degradation
 
         Returns:
             AKRResponse with answer, route, confidence, sources, latency
@@ -132,10 +141,19 @@ class EvalRunner:
         start_time = datetime.now(UTC)
 
         try:
+            # Build request payload
+            payload = {"query": query}
+            if golden_answer is not None:
+                payload["golden_answer"] = golden_answer
+            if expected_route is not None:
+                payload["expected_route"] = expected_route
+            if expected_entities is not None:
+                payload["expected_entities"] = expected_entities
+
             async with httpx.AsyncClient(timeout=self.http_timeout) as client:
                 response = await client.post(
                     self.akr_url,
-                    json={"query": query},
+                    json=payload,
                 )
                 response.raise_for_status()
 
@@ -188,8 +206,13 @@ class EvalRunner:
         set_trace_context(run_id=run_id, test_case_id=test_case.id)
 
         try:
-            # Query AKR
-            response = await self._query_akr(test_case.query)
+            # Query AKR (pass reference answer, expected route, and expected entities for Mock AKR controlled testing)
+            response = await self._query_akr(
+                test_case.query,
+                test_case.reference_answer,
+                test_case.expected_route,
+                test_case.expected_entities,
+            )
 
             # Run evaluator
             evaluator_result = await self.evaluator.evaluate(test_case, response)
@@ -200,13 +223,27 @@ class EvalRunner:
             judge_output_tokens = 0
             judge_cost_usd = 0.0
 
-            if "individual_results" in evaluator_result.details:
+            if "evaluator_results" in evaluator_result.details:
                 # Find LLM judge result
-                for individual in evaluator_result.details["individual_results"]:
-                    if individual["evaluator"] == "llm_judge":
+                for individual in evaluator_result.details["evaluator_results"]:
+                    if individual.get("evaluator_name") == "llm_judge":
                         judge_details = individual.get("details", {})
-                        if "judge_score" in judge_details:
-                            judge_score = judge_details["judge_score"]
+
+                        # Build JudgeScore object from the details
+                        if "accuracy_score" in judge_details:
+                            from akr_evals.core.schemas import JudgeScore
+                            judge_score = JudgeScore(
+                                accuracy_score=judge_details["accuracy_score"],
+                                completeness_score=judge_details["completeness_score"],
+                                helpfulness_score=judge_details["helpfulness_score"],
+                                accuracy_reasoning=judge_details.get("accuracy_reasoning", ""),
+                                completeness_reasoning=judge_details.get("completeness_reasoning", ""),
+                                helpfulness_reasoning=judge_details.get("helpfulness_reasoning", ""),
+                                factual_errors=judge_details.get("factual_errors", []),
+                                missing_aspects=judge_details.get("missing_aspects", []),
+                            )
+
+                        # Extract token and cost info
                         if "input_tokens" in judge_details:
                             judge_input_tokens = judge_details["input_tokens"]
                         if "output_tokens" in judge_details:
@@ -442,6 +479,7 @@ class EvalRunner:
         dataset_version: str,
         config_name: str = "default",
         mock_mode: str = "good",
+        limit: int | None = None,
         progress_callback: Callable[[int, int], None] | None = None,
     ) -> RunSummary:
         """Run evaluation on a dataset.
@@ -450,6 +488,7 @@ class EvalRunner:
             dataset_version: Version of dataset to evaluate (e.g., "v1")
             config_name: Name of configuration used (default: "default")
             mock_mode: Mock AKR mode (good/degraded/broken)
+            limit: Optional limit on number of test cases to run (useful for testing)
             progress_callback: Optional callback(completed, total) for progress updates
 
         Returns:
@@ -468,12 +507,18 @@ class EvalRunner:
             dataset_version=dataset_version,
             config_name=config_name,
             mock_mode=mock_mode,
+            limit=limit,
         )
 
         try:
             # Load dataset
             dataset = self.dataset_manager.load(dataset_version)
             test_cases = dataset.test_cases
+
+            # Apply limit if specified
+            if limit is not None and limit > 0:
+                test_cases = test_cases[:limit]
+
             total_count = len(test_cases)
 
             logger.info(

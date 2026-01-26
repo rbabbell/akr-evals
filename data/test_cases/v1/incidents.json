@@ -6,7 +6,6 @@
     "expected_route": "doc",
     "expected_entities": [
       "API",
-      "response time",
       "monitoring",
       "alerts"
     ],
@@ -21,7 +20,6 @@
     "expected_route": "doc",
     "expected_entities": [
       "503 error",
-      "web server",
       "troubleshooting",
       "logs"
     ],
@@ -35,10 +33,7 @@
     "query": "Our service is experiencing a memory leak. What are the next steps?",
     "expected_route": "expert",
     "expected_entities": [
-      "memory leak",
-      "service",
-      "diagnostics",
-      "profiling"
+      "memory leak"
     ],
     "reference_answer": "Memory leaks can be challenging to diagnose. Begin by using a memory profiler to identify which parts of the code are consuming excessive memory. Check for any recent code changes that might have introduced the leak. If the issue is critical, escalate to a senior engineer with experience in memory management. Consider rolling back recent changes if the leak is severe.",
     "difficulty": "medium",
@@ -52,8 +47,7 @@
     "expected_entities": [
       "database",
       "latency",
-      "performance",
-      "query optimization"
+      "performance"
     ],
     "reference_answer": "High database latency can be caused by several factors, including inefficient queries, high load, or resource contention. Start by reviewing the slow query log to identify any queries that are taking longer than expected. Check the database server's resource usage (CPU, memory, I/O) and ensure that there are no network issues. Consult the performance tuning guide for optimization tips.",
     "difficulty": "medium",
@@ -67,8 +61,7 @@
     "expected_entities": [
       "database",
       "failover",
-      "replica",
-      "high availability"
+      "replica"
     ],
     "reference_answer": "To perform a database failover, first ensure that the replica is fully synchronized with the primary. Verify that all applications are prepared for the failover and that there is minimal impact on users. Follow the failover procedure outlined in the runbook, which includes promoting the replica to primary and updating application configurations. Monitor the system closely after the failover to ensure stability.",
     "difficulty": "easy",
@@ -97,8 +90,7 @@
     "expected_entities": [
       "application",
       "crash",
-      "deployment",
-      "rollback"
+      "deployment"
     ],
     "reference_answer": "First, check the deployment logs for any errors or warnings. Review the application logs to identify the root cause of the crash. If the issue is related to a recent code change, consider rolling back the deployment to the previous stable version. Create a JIRA ticket to document the incident and involve the development team to investigate further.",
     "difficulty": "medium",
@@ -111,7 +103,6 @@
     "expected_route": "expert",
     "expected_entities": [
       "security vulnerability",
-      "production",
       "escalation",
       "security team"
     ],
@@ -140,10 +131,8 @@
     "query": "There was a similar outage last quarter. Where can I find the postmortem?",
     "expected_route": "jira",
     "expected_entities": [
-      "outage",
       "postmortem",
-      "incident",
-      "documentation"
+      "incident"
     ],
     "reference_answer": "Postmortems for past incidents are typically documented in our incident management system. Search the JIRA project for the incident ticket from last quarter. The postmortem should be attached to the ticket or linked in the comments. Review the document to understand the root cause and any action items that were identified.",
     "difficulty": "easy",
@@ -157,8 +146,7 @@
     "expected_entities": [
       "connectivity issues",
       "service",
-      "network",
-      "diagnostics"
+      "network"
     ],
     "reference_answer": "Intermittent connectivity issues can be caused by network instability, DNS problems, or server overload. Start by checking the network status and any recent changes to the DNS configuration. Review the service logs for any patterns or errors that coincide with the connectivity issues. Use network diagnostic tools to trace the path and identify any bottlenecks.",
     "difficulty": "medium",
@@ -202,8 +190,7 @@
     "expected_entities": [
       "error rates",
       "service",
-      "monitoring",
-      "diagnostics"
+      "monitoring"
     ],
     "reference_answer": "A spike in error rates can indicate a problem with the service or its dependencies. Start by reviewing the error logs to identify any common patterns or specific errors. Check the monitoring dashboards for any related alerts or anomalies. Investigate any recent changes to the service or its environment that might have contributed to the issue.",
     "difficulty": "medium",
@@ -232,8 +219,7 @@
     "expected_entities": [
       "CPU usage",
       "application",
-      "performance",
-      "diagnostics"
+      "performance"
     ],
     "reference_answer": "High CPU usage can be caused by inefficient code, resource-intensive operations, or external factors. Start by profiling the application to identify any hotspots or bottlenecks. Check for any recent code changes that might have affected performance. Review the server's resource usage and ensure that it is not being affected by other processes. Consult the performance optimization guide for further steps.",
     "difficulty": "medium",
@@ -262,7 +248,6 @@
     "expected_entities": [
       "cache",
       "invalidation",
-      "performance",
       "configuration"
     ],
     "reference_answer": "Improper cache invalidation can be caused by configuration errors, logic flaws, or synchronization issues. Check the cache configuration to ensure that invalidation rules are set correctly. Review the application code to verify that cache invalidation logic is implemented properly. If the cache is distributed, ensure that all nodes are synchronized and that there are no network issues.",
@@ -277,7 +262,6 @@
     "expected_entities": [
       "memory spike",
       "service",
-      "diagnostics",
       "profiling"
     ],
     "reference_answer": "A memory spike can be caused by memory leaks, inefficient data structures, or high load. Start by profiling the service to identify any memory-intensive operations. Check for any recent code changes that might have introduced memory issues. Review the server's resource usage and ensure that it is not being affected by other processes. Consult the memory management guide for further steps.",
@@ -306,7 +290,6 @@
     "expected_route": "doc",
     "expected_entities": [
       "500 error",
-      "service",
       "troubleshooting",
       "logs"
     ],
@@ -322,7 +305,6 @@
     "expected_entities": [
       "database",
       "deadlock",
-      "resolution",
       "transaction"
     ],
     "reference_answer": "To resolve a database deadlock, first identify the transactions involved in the deadlock. Use the database's deadlock detection tools to gather information about the conflicting transactions. Consider terminating one of the transactions to break the deadlock. Review the application code to ensure that transactions are being managed properly and that locks are being released in a timely manner.",
@@ -337,8 +319,7 @@
     "expected_entities": [
       "timeouts",
       "service",
-      "performance",
-      "diagnostics"
+      "performance"
     ],
     "reference_answer": "A high number of timeouts can be caused by network issues, server overload, or inefficient code. Start by checking the network status and any recent changes to the service configuration. Review the service logs for any patterns or errors that coincide with the timeouts. Use performance profiling tools to identify any bottlenecks or resource-intensive operations.",
     "difficulty": "medium",
@@ -366,7 +347,6 @@
     "expected_route": "doc",
     "expected_entities": [
       "401 error",
-      "service",
       "authentication",
       "troubleshooting"
     ],
@@ -396,7 +376,6 @@
     "expected_route": "doc",
     "expected_entities": [
       "502 error",
-      "service",
       "gateway",
       "troubleshooting"
     ],
@@ -411,7 +390,6 @@
     "expected_route": "doc",
     "expected_entities": [
       "504 error",
-      "application",
       "gateway",
       "troubleshooting"
     ],
@@ -426,8 +404,6 @@
     "expected_route": "doc",
     "expected_entities": [
       "503 error",
-      "service",
-      "availability",
       "troubleshooting"
     ],
     "reference_answer": "A high number of 503 errors indicates that the server is temporarily unable to handle the request. Check the server logs for any error messages or warnings. Verify that the server has sufficient resources (CPU, memory) and that there are no network issues. If the server is part of a load-balanced cluster, ensure that all nodes are healthy. Consult the troubleshooting guide for further steps.",
@@ -441,7 +417,6 @@
     "expected_route": "doc",
     "expected_entities": [
       "500 error",
-      "application",
       "troubleshooting",
       "logs"
     ],

@@ -77,7 +77,7 @@ class LLMClient:
         model: str | None = None,
         temperature: float | None = None,
         max_tokens: int | None = None,
-        max_retries: int = 3,
+        max_retries: int = 5,
         max_prompt_length: int = 50000,
     ) -> None:
         """Initialize LLM client.
@@ -87,7 +87,7 @@ class LLMClient:
                    If None, loads from config
             temperature: Sampling temperature (0.0-2.0). If None, loads from config
             max_tokens: Maximum tokens to generate. If None, uses model default
-            max_retries: Maximum number of retry attempts on failure (default: 3)
+            max_retries: Maximum number of retry attempts on failure (default: 5)
             max_prompt_length: Maximum allowed prompt length in characters (default: 50000)
                               Prevents excessive API costs from unbounded prompts
 
@@ -204,8 +204,9 @@ class LLMClient:
             except Exception as e:
                 last_exception = e
                 if attempt < self.max_retries - 1:
-                    # Exponential backoff: 1s, 2s, 4s, ...
-                    wait_time = 2**attempt
+                    # Exponential backoff with longer delays: 2s, 4s, 8s, 16s, 32s
+                    # This gives more time for transient API issues to resolve
+                    wait_time = 2 ** (attempt + 1)
                     await asyncio.sleep(wait_time)
                     continue
                 # Final retry failed - sanitize error before raising

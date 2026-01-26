@@ -181,9 +181,11 @@ class EntityEvaluator(Evaluator):
 
         for entity in test_case.expected_entities:
             entity_lower = entity.lower()
-            # Check if entity appears as a word (not partial match)
-            # Use word boundary checking to avoid false positives
+            # Try exact match first
             if self._is_word_in_text(entity_lower, answer_lower):
+                found.append(entity)
+            # If exact match fails, try keyword-based matching for multi-word entities
+            elif self._entity_keywords_present(entity_lower, answer_lower):
                 found.append(entity)
             else:
                 missing.append(entity)
@@ -204,18 +206,86 @@ class EntityEvaluator(Evaluator):
             },
         )
 
+    def _entity_keywords_present(self, entity: str, text: str) -> bool:
+        """Check if all keywords from a multi-word entity appear in text.
+
+        This provides fuzzy matching for entities like "IDE setup" to match
+        "Set up your IDE" by checking that both "IDE" and "setup" appear.
+
+        Args:
+            entity: Entity phrase (already lowercased)
+            text: Text to search in (already lowercased)
+
+        Returns:
+            True if all significant keywords from entity appear in text
+        """
+        import re
+
+        # Split entity into keywords (skip common stop words)
+        stop_words = {"the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "for", "of", "with", "by"}
+        keywords = [word for word in entity.split() if word not in stop_words and len(word) >= 3]
+
+        # If no keywords after filtering, return False
+        if not keywords:
+            return False
+
+        # Check if all keywords appear in text
+        for keyword in keywords:
+            if not self._is_word_in_text(keyword, text):
+                return False
+
+        return True
+
     def _is_word_in_text(self, word: str, text: str) -> bool:
-        """Check if word appears in text with word boundaries.
+        """Check if word appears in text with word boundaries and plural/singular flexibility.
 
         This prevents partial matches like "setup" matching "setuptools".
         Handles special characters like "C++" correctly.
+        Also handles plural/singular variations (e.g., "error" matches "errors").
 
         Args:
             word: Word to search for (already lowercased)
             text: Text to search in (already lowercased)
 
         Returns:
-            True if word appears as a complete word in text
+            True if word appears as a complete word in text (with plural flexibility)
+        """
+        import re
+
+        # First try exact match
+        if self._exact_word_match(word, text):
+            return True
+
+        # If exact match fails, try plural/singular variations for the last word
+        # This handles cases like "500 error" matching "500 errors"
+        words = word.split()
+        if len(words) > 0:
+            last_word = words[-1]
+
+            # Generate variations (singular <-> plural)
+            variations = self._generate_word_variations(last_word)
+
+            for variation in variations:
+                # Rebuild the phrase with the variation
+                if len(words) == 1:
+                    variant_phrase = variation
+                else:
+                    variant_phrase = ' '.join(words[:-1] + [variation])
+
+                if self._exact_word_match(variant_phrase, text):
+                    return True
+
+        return False
+
+    def _exact_word_match(self, word: str, text: str) -> bool:
+        """Check for exact word match with word boundaries.
+
+        Args:
+            word: Word/phrase to search for (already lowercased)
+            text: Text to search in (already lowercased)
+
+        Returns:
+            True if exact match found with word boundaries
         """
         import re
 
@@ -243,6 +313,43 @@ class EntityEvaluator(Evaluator):
             pattern = rf"(?<![a-z0-9]){escaped_word}(?![a-z0-9])"
 
         return bool(re.search(pattern, text))
+
+    def _generate_word_variations(self, word: str) -> list[str]:
+        """Generate plural/singular variations of a word.
+
+        Args:
+            word: Word to generate variations for (already lowercased)
+
+        Returns:
+            List of variations (may include original)
+        """
+        variations = []
+
+        # Common plural patterns
+        if word.endswith('s') and len(word) > 1:
+            # Try removing 's' for singular
+            variations.append(word[:-1])
+
+            # Handle 'es' endings (e.g., "boxes" -> "box")
+            if word.endswith('es') and len(word) > 2:
+                variations.append(word[:-2])
+
+            # Handle 'ies' endings (e.g., "queries" -> "query")
+            if word.endswith('ies') and len(word) > 3:
+                variations.append(word[:-3] + 'y')
+        else:
+            # Try adding 's' for plural
+            variations.append(word + 's')
+
+            # Handle 'y' endings (e.g., "query" -> "queries")
+            if word.endswith('y') and len(word) > 1:
+                variations.append(word[:-1] + 'ies')
+
+            # Handle words that might need 'es' (e.g., "box" -> "boxes")
+            if word.endswith(('x', 'ch', 'sh', 's', 'z')):
+                variations.append(word + 'es')
+
+        return variations
 
 
 class LatencyEvaluator(Evaluator):

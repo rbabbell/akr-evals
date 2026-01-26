@@ -1,6 +1,7 @@
 """Cost analysis page for tracking evaluation costs."""
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 from akr_evals.core.results import ResultsManager
@@ -62,10 +63,30 @@ def render() -> None:
     )
 
     if not cost_data.empty:
-        # Line chart
-        st.line_chart(
-            cost_data.set_index("started_at")["total_cost"],
+        # Line chart with fixed height
+        fig = go.Figure()
+        fig.add_trace(
+            go.Scatter(
+                x=cost_data["started_at"],
+                y=cost_data["total_cost"],
+                mode="lines+markers",
+                line=dict(color="#FFA726", width=3),
+                marker=dict(size=8),
+                hovertemplate="<b>%{x}</b><br>Cost: $%{y:.4f}<extra></extra>",
+            )
+        )
+        fig.update_layout(
+            height=400,
+            xaxis_title="Time",
+            yaxis_title="Total Cost ($)",
+            template="plotly_dark",
+            hovermode="x unified",
+            margin=dict(l=0, r=0, t=10, b=0),
+        )
+        st.plotly_chart(
+            fig,
             use_container_width=True,
+            config={"displayModeBar": False, "staticPlot": False},
         )
 
     # Cost breakdown by run
@@ -109,19 +130,53 @@ def render() -> None:
         tab1, tab2 = st.tabs(["Cost vs Pass Rate", "Cost vs Avg Score"])
 
         with tab1:
-            st.scatter_chart(
-                scatter_data,
-                x="Total Cost",
-                y="Pass Rate",
+            fig1 = go.Figure()
+            fig1.add_trace(
+                go.Scatter(
+                    x=scatter_data["Total Cost"],
+                    y=scatter_data["Pass Rate"],
+                    mode="markers",
+                    marker=dict(size=12, color="#42A5F5"),
+                    text=scatter_data["run_id"],
+                    hovertemplate="<b>%{text}</b><br>Cost: $%{x:.4f}<br>Pass Rate: %{y:.1f}%<extra></extra>",
+                )
+            )
+            fig1.update_layout(
+                height=400,
+                xaxis_title="Total Cost ($)",
+                yaxis_title="Pass Rate (%)",
+                template="plotly_dark",
+                margin=dict(l=0, r=0, t=10, b=0),
+            )
+            st.plotly_chart(
+                fig1,
                 use_container_width=True,
+                config={"displayModeBar": False, "staticPlot": False},
             )
 
         with tab2:
-            st.scatter_chart(
-                scatter_data,
-                x="Total Cost",
-                y="Avg Score",
+            fig2 = go.Figure()
+            fig2.add_trace(
+                go.Scatter(
+                    x=scatter_data["Total Cost"],
+                    y=scatter_data["Avg Score"],
+                    mode="markers",
+                    marker=dict(size=12, color="#66BB6A"),
+                    text=scatter_data["run_id"],
+                    hovertemplate="<b>%{text}</b><br>Cost: $%{x:.4f}<br>Avg Score: %{y:.3f}<extra></extra>",
+                )
+            )
+            fig2.update_layout(
+                height=400,
+                xaxis_title="Total Cost ($)",
+                yaxis_title="Average Score",
+                template="plotly_dark",
+                margin=dict(l=0, r=0, t=10, b=0),
+            )
+            st.plotly_chart(
+                fig2,
                 use_container_width=True,
+                config={"displayModeBar": False, "staticPlot": False},
             )
 
     # Cost efficiency analysis

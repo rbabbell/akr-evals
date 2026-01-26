@@ -1,5 +1,11 @@
 """AKR-Evals CLI entry point."""
 
+# IMPORTANT: Load .env BEFORE any other imports
+# This ensures OPENAI_API_KEY is available to LiteLLM at import time
+from dotenv import load_dotenv
+
+load_dotenv()
+
 import asyncio
 import sys
 from pathlib import Path
@@ -593,6 +599,12 @@ def run(
         "-m",
         help="Mock AKR mode (good/degraded/broken)",
     ),
+    limit: int = typer.Option(  # noqa: B008
+        None,
+        "--limit",
+        "-l",
+        help="Limit number of test cases (useful for testing)",
+    ),
     fail_on_regression: bool = typer.Option(  # noqa: B008
         False,
         "--fail-on-regression",
@@ -619,12 +631,15 @@ def run(
         console.print(f"[dim]AKR URL:[/dim] {akr_url}")
         console.print(f"[dim]Mock Mode:[/dim] {mock_mode}")
         console.print(f"[dim]Concurrency:[/dim] {settings.evaluation.concurrency}")
-        console.print(f"[dim]Judge Model:[/dim] {settings.evaluation.judge_model}\n")
+        console.print(f"[dim]Judge Model:[/dim] {settings.evaluation.judge_model}")
+        if limit:
+            console.print(f"[dim]Limit:[/dim] {limit} test cases")
+        console.print()
 
         # Load dataset to get count
         dataset_manager = DatasetManager()
         dataset = dataset_manager.load(dataset_version)
-        total_count = len(dataset.test_cases)
+        total_count = limit if limit else len(dataset.test_cases)
 
         # Create progress bar
         with Progress(
@@ -647,6 +662,7 @@ def run(
                     dataset_version=dataset_version,
                     config_name=config_file.stem if config_file else "default",
                     mock_mode=mock_mode,
+                    limit=limit,
                     progress_callback=update_progress,
                 )
             )

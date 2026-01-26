@@ -3,7 +3,7 @@
 evaluation:
   judge_model: "gpt-4o"
   temperature: 0.0
-  concurrency: 10
+  concurrency: 5
   timeout_seconds: 30
   # Evaluator weights for composite scoring (must sum to 1.0)
   weight_route: 0.20      # 20% - Route correctness

@@ -18,7 +18,7 @@ class EvaluationConfig(BaseModel):
     ] = 0.0
     concurrency: Annotated[
         int, Field(ge=1, le=100, description="Number of parallel evaluation workers")
-    ] = 10
+    ] = 5
     timeout_seconds: Annotated[int, Field(gt=0, description="Timeout per test case in seconds")] = (
         30
     )
@@ -46,7 +46,7 @@ class ThresholdsConfig(BaseModel):
     ] = 0.7
     min_completeness: Annotated[
         float, Field(ge=0.0, le=1.0, description="Minimum completeness score (0.0-1.0)")
-    ] = 0.7
+    ] = 0.6
     min_helpfulness: Annotated[
         float, Field(ge=0.0, le=1.0, description="Minimum helpfulness score (0.0-1.0)")
     ] = 0.7

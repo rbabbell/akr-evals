@@ -1,6 +1,7 @@
 """Run detail page showing detailed results for a selected run."""
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 from akr_evals.core.results import ResultsManager
@@ -109,10 +110,28 @@ def render() -> None:
                 delta=f"{row['Passed']}/{row['Total']}",
             )
 
-    # Bar chart
-    st.bar_chart(
-        category_df.set_index("Category")["Pass Rate"],
+    # Bar chart with fixed height
+    fig = go.Figure()
+    fig.add_trace(
+        go.Bar(
+            x=category_df["Category"],
+            y=category_df["Pass Rate"],
+            marker=dict(color="#4CAF50"),
+            hovertemplate="<b>%{x}</b><br>Pass Rate: %{y:.1f}%<extra></extra>",
+        )
+    )
+    fig.update_layout(
+        height=350,
+        xaxis_title="Category",
+        yaxis_title="Pass Rate (%)",
+        yaxis=dict(range=[0, 100]),
+        template="plotly_dark",
+        margin=dict(l=0, r=0, t=10, b=0),
+    )
+    st.plotly_chart(
+        fig,
         use_container_width=True,
+        config={"displayModeBar": False, "staticPlot": False},
     )
 
     # Score distribution histogram
@@ -129,10 +148,30 @@ def render() -> None:
         scores = [r.overall_score for r in results]
         score_df = pd.DataFrame({"Score": scores})
 
-        # Histogram
-        st.bar_chart(
-            pd.cut(score_df["Score"], bins=10).value_counts().sort_index(),
+        # Histogram with fixed height
+        score_bins = pd.cut(score_df["Score"], bins=10).value_counts().sort_index()
+        bin_labels = [str(interval) for interval in score_bins.index]
+
+        fig_hist = go.Figure()
+        fig_hist.add_trace(
+            go.Bar(
+                x=bin_labels,
+                y=score_bins.values,
+                marker=dict(color="#42A5F5"),
+                hovertemplate="<b>%{x}</b><br>Count: %{y}<extra></extra>",
+            )
+        )
+        fig_hist.update_layout(
+            height=350,
+            xaxis_title="Score Range",
+            yaxis_title="Count",
+            template="plotly_dark",
+            margin=dict(l=0, r=0, t=10, b=0),
+        )
+        st.plotly_chart(
+            fig_hist,
             use_container_width=True,
+            config={"displayModeBar": False, "staticPlot": False},
         )
 
         # Score metrics
@@ -186,7 +225,7 @@ def render() -> None:
             )
 
         failed_df = pd.DataFrame(failed_data)
-        st.dataframe(failed_df, use_container_width=True, hide_index=True)
+        st.dataframe(failed_df, width="stretch", hide_index=True)
 
         # Show details for a selected test case
         if st.checkbox("Show detailed failure information"):

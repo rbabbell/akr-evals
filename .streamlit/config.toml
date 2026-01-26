@@ -1,0 +1,21 @@
+[client]
+# Disable the default multi-page app navigation
+showSidebarNavigation = false
+
+[theme]
+# Use dark theme for professional look
+base = "dark"
+primaryColor = "#4CAF50"
+backgroundColor = "#0E1117"
+secondaryBackgroundColor = "#262730"
+textColor = "#FAFAFA"
+
+[server]
+# Performance settings
+enableCORS = false
+enableXsrfProtection = true
+maxUploadSize = 200
+
+[runner]
+# Faster reruns
+fastReruns = true

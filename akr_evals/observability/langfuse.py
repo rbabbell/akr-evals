@@ -188,48 +188,12 @@ def observe(name: str | None = None, **kwargs: Any):  # noqa: ANN201, ANN401
 
         # Import here to avoid dependency if LangFuse not installed
         try:
-            from langfuse.decorators import observe as langfuse_observe
+            from langfuse import observe as langfuse_observe
 
-            # Apply LangFuse decorator with trace context
-            traced_func = langfuse_observe(name=name or func.__name__, **kwargs)(func)
-
-            # Wrap to inject trace context
-            if hasattr(func, "__wrapped__"):
-                # Already wrapped (e.g., by another decorator)
-                return traced_func
-
-            async def async_wrapper(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202
-                # Inject trace context as metadata
-                context = get_trace_context()
-                if context and _langfuse_instance:
-                    # Add context to current trace
-                    try:
-                        if hasattr(_langfuse_instance, "trace"):
-                            _langfuse_instance.trace(metadata=context)
-                    except Exception as e:
-                        logger.debug("trace_context_injection_failed", error=str(e))
-
-                return await traced_func(*args, **kwargs)
-
-            def sync_wrapper(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202
-                # Inject trace context as metadata
-                context = get_trace_context()
-                if context and _langfuse_instance:
-                    # Add context to current trace
-                    try:
-                        if hasattr(_langfuse_instance, "trace"):
-                            _langfuse_instance.trace(metadata=context)
-                    except Exception as e:
-                        logger.debug("trace_context_injection_failed", error=str(e))
-
-                return traced_func(*args, **kwargs)
-
-            # Return appropriate wrapper based on function type
-            import inspect
-
-            if inspect.iscoroutinefunction(func):
-                return async_wrapper
-            return sync_wrapper
+            # Apply LangFuse decorator directly - no extra wrapper needed
+            # LangFuse handles async/sync detection internally
+            # Note: Context metadata should be added at runtime via langfuse.update_current_trace()
+            return langfuse_observe(name=name or func.__name__, **kwargs)(func)
 
         except ImportError:
             # LangFuse not installed, return original function

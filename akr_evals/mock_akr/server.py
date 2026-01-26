@@ -74,10 +74,22 @@ class QueryRequest(BaseModel):
     Attributes:
         query: User query string
         context: Optional context for the query
+        golden_answer: Optional golden answer for controlled testing with degradation
+        expected_route: Optional expected route for controlled routing testing
+        expected_entities: Optional expected entities for entity-aware degradation
     """
 
     query: str = Field(..., min_length=1, max_length=5000, description="User query")
     context: dict[str, Any] | None = Field(default=None, description="Optional context")
+    golden_answer: str | None = Field(
+        default=None, description="Optional golden answer for controlled degradation testing"
+    )
+    expected_route: str | None = Field(
+        default=None, description="Optional expected route for controlled routing"
+    )
+    expected_entities: list[str] | None = Field(
+        default=None, description="Optional expected entities for entity-aware degradation"
+    )
 
 
 class ModeConfig(BaseModel):
@@ -240,12 +252,15 @@ class MockAKRServer:
         # Default to onboarding
         return "onboarding"
 
-    def _select_route(self, category: str, correct: bool) -> str:
+    def _select_route(
+        self, category: str, correct: bool, expected_route: str | None = None
+    ) -> str:
         """Select a route based on whether it should be correct.
 
         Args:
             category: Detected category
             correct: Whether to return the correct route
+            expected_route: The expected correct route (if known)
 
         Returns:
             Selected route
@@ -253,24 +268,205 @@ class MockAKRServer:
         routes = CATEGORY_ROUTES.get(category, ["doc", "search", "expert"])
 
         if correct:
-            # For correct routing, prefer 'doc' route (most common)
-            return "doc"
+            # If we know the expected route, return it; otherwise default to 'doc'
+            return expected_route if expected_route else "doc"
 
         # For incorrect routing, pick a different route
-        incorrect_routes = [r for r in routes if r != "doc"]
+        correct_route = expected_route if expected_route else "doc"
+        incorrect_routes = [r for r in routes if r != correct_route]
         return random.choice(incorrect_routes) if incorrect_routes else random.choice(routes)
 
-    def _generate_answer(self, query: str, category: str, route: str) -> str:
+    def _degrade_answer(
+        self, golden_answer: str, expected_entities: list[str] | None = None
+    ) -> str:
+        """Apply entity-aware degradation to a golden answer based on mode.
+
+        This method applies context-aware degradation that preserves sentences
+        containing expected entities in GOOD mode, ensuring high pass rates while
+        still demonstrating realistic degradation behavior.
+
+        Args:
+            golden_answer: The reference answer to degrade
+            expected_entities: List of entities that should be preserved (if possible)
+
+        Returns:
+            Degraded answer text based on current mode and entity awareness
+        """
+        logger.debug(
+            "degrade_answer_called",
+            has_entities=expected_entities is not None,
+            entity_count=len(expected_entities) if expected_entities else 0,
+            mode=self.current_mode.value,
+        )
+
+        # If no entities provided, fall back to simple degradation
+        if not expected_entities:
+            logger.debug("no_entities_using_simple_degrade")
+            return self._simple_degrade(golden_answer)
+
+        # Parse into sentences (handle various sentence endings)
+        import re
+
+        sentences = re.split(r"(?<=[.!?])\s+", golden_answer)
+
+        # Identify which sentences contain expected entities
+        entity_sentence_indices = set()
+        non_entity_sentence_indices = set()
+
+        for i, sentence in enumerate(sentences):
+            sentence_lower = sentence.lower()
+            contains_entity = False
+
+            for entity in expected_entities:
+                # Check if any keyword from the entity appears in the sentence
+                entity_keywords = [
+                    word for word in entity.lower().split() if len(word) >= 3
+                ]
+                if any(keyword in sentence_lower for keyword in entity_keywords):
+                    contains_entity = True
+                    break
+
+            if contains_entity:
+                entity_sentence_indices.add(i)
+            else:
+                non_entity_sentence_indices.add(i)
+
+        logger.debug(
+            "entity_sentence_analysis",
+            total_sentences=len(sentences),
+            entity_sentences=len(entity_sentence_indices),
+            non_entity_sentences=len(non_entity_sentence_indices),
+            expected_entities=expected_entities,
+        )
+
+        # Apply mode-specific degradation
+        if self.current_mode == QualityMode.GOOD:
+            # GOOD mode: 95% perfect, 5% minimal degradation (remove non-entity sentences only)
+            if random.random() < 0.95:
+                # Return perfect answer
+                logger.debug("good_mode_returning_perfect_answer")
+                return golden_answer
+
+            # Minimal degradation: remove 1 non-entity sentence if available
+            if len(non_entity_sentence_indices) > 0:
+                indices_to_keep = set(range(len(sentences))) - {
+                    random.choice(list(non_entity_sentence_indices))
+                }
+                logger.debug("good_mode_minimal_degradation", removed_sentence_count=1)
+                return " ".join(sentences[i] for i in sorted(indices_to_keep))
+
+            # If no non-entity sentences, return perfect
+            logger.debug("good_mode_no_non_entity_sentences_returning_perfect")
+            return golden_answer
+
+        elif self.current_mode == QualityMode.DEGRADED:
+            # DEGRADED mode: 30% remove non-entity, 40% remove some entities, 30% moderate removal
+            rand = random.random()
+
+            if rand < 0.3:
+                # Remove 1-2 non-entity sentences
+                remove_count = min(len(non_entity_sentence_indices), random.randint(1, 2))
+                if remove_count > 0:
+                    to_remove = set(
+                        random.sample(list(non_entity_sentence_indices), remove_count)
+                    )
+                    indices_to_keep = set(range(len(sentences))) - to_remove
+                    return " ".join(sentences[i] for i in sorted(indices_to_keep))
+
+            elif rand < 0.7:
+                # Remove 1 entity sentence (causes some entity failures)
+                if len(entity_sentence_indices) > 0:
+                    to_remove = {random.choice(list(entity_sentence_indices))}
+                    indices_to_keep = set(range(len(sentences))) - to_remove
+                    result = " ".join(sentences[i] for i in sorted(indices_to_keep))
+                    # Add vague ending
+                    return result + " For more information, consult the documentation."
+
+            # Moderate removal: keep only first 60%
+            keep_count = max(1, int(len(sentences) * 0.6))
+            return " ".join(sentences[:keep_count]) + "..."
+
+        else:  # BROKEN mode
+            # BROKEN mode: Aggressive degradation, often remove entity sentences
+            if random.random() < 0.6:
+                # Very vague generic response
+                return "You'll need to follow the documented procedures and guidelines. See the design docs for complete specifications."
+
+            # Keep only 40% of sentences
+            keep_count = max(1, int(len(sentences) * 0.4))
+            return " ".join(sentences[:keep_count]) + "..."
+
+    def _simple_degrade(self, golden_answer: str) -> str:
+        """Simple degradation fallback when no entities provided.
+
+        Args:
+            golden_answer: The reference answer to degrade
+
+        Returns:
+            Degraded answer text
+        """
+        config = MODE_CONFIGS[self.current_mode]
+
+        # Map mode to degradation level
+        if self.current_mode == QualityMode.GOOD:
+            degradation = 0.05 if random.random() < 0.9 else 0.2
+        elif self.current_mode == QualityMode.DEGRADED:
+            rand = random.random()
+            if rand < 0.3:
+                degradation = 0.2
+            elif rand < 0.7:
+                degradation = 0.45
+            else:
+                degradation = 0.7
+        else:  # BROKEN
+            degradation = 0.8 if random.random() < 0.6 else 0.5
+
+        # Apply simple sentence-based degradation
+        if degradation < 0.1:
+            return golden_answer
+
+        sentences = golden_answer.split(". ")
+        if degradation < 0.3:
+            if len(sentences) > 1:
+                return ". ".join(sentences[:-1]) + "."
+            return golden_answer[:int(len(golden_answer) * 0.8)]
+
+        if degradation < 0.6:
+            midpoint = len(sentences) // 2
+            if midpoint > 0:
+                return (
+                    ". ".join(sentences[:midpoint])
+                    + ". For more information, consult the documentation."
+                )
+            return golden_answer[:int(len(golden_answer) * 0.5)] + "..."
+
+        return "You'll need to follow the documented procedures and guidelines. See the design docs for complete specifications."
+
+    def _generate_answer(
+        self,
+        query: str,
+        category: str,
+        route: str,
+        golden_answer: str | None = None,
+        expected_entities: list[str] | None = None,
+    ) -> str:
         """Generate a realistic answer based on query, category, and route.
 
         Args:
             query: User query
             category: Detected category
             route: Selected route
+            golden_answer: Optional golden answer to use as base (for controlled testing)
+            expected_entities: Optional expected entities for entity-aware degradation
 
         Returns:
             Generated answer text
         """
+        # If golden answer provided, apply entity-aware degradation
+        if golden_answer:
+            return self._degrade_answer(golden_answer, expected_entities)
+
+        # Fallback: generate generic response if no golden answer provided
         templates = RESPONSE_TEMPLATES.get(category, RESPONSE_TEMPLATES["onboarding"])
         template = templates.get(route, templates["doc"])
 
@@ -294,11 +490,20 @@ class MockAKRServer:
             details=details, issue=issue_or_component, component=issue_or_component, topic=topic
         )
 
-    async def generate_response(self, query: str) -> AKRResponse:
+    async def generate_response(
+        self,
+        query: str,
+        golden_answer: str | None = None,
+        expected_route: str | None = None,
+        expected_entities: list[str] | None = None,
+    ) -> AKRResponse:
         """Generate a mock AKR response based on current mode.
 
         Args:
             query: User query string
+            golden_answer: Optional golden answer for controlled degradation testing
+            expected_route: Optional expected route for controlled routing
+            expected_entities: Optional expected entities for entity-aware degradation
 
         Returns:
             Generated AKRResponse
@@ -332,14 +537,18 @@ class MockAKRServer:
             raise HTTPException(status_code=status_code, detail=detail)
 
         # Determine if route should be correct
-        is_correct = random.random() < config.correct_route_prob
-        route = self._select_route(category, is_correct)
+        # If expected_route is provided (controlled testing), use it in GOOD mode
+        if expected_route and self.current_mode == QualityMode.GOOD:
+            route = expected_route
+        else:
+            is_correct = random.random() < config.correct_route_prob
+            route = self._select_route(category, is_correct, expected_route)
 
         # Record route selection
         route_counter.labels(mode=self.current_mode.value, route=route).inc()
 
-        # Generate answer
-        answer = self._generate_answer(query, category, route)
+        # Generate answer (with entity-aware degradation if entities provided)
+        answer = self._generate_answer(query, category, route, golden_answer, expected_entities)
 
         # Generate confidence score
         confidence = random.uniform(config.min_confidence, config.max_confidence)
@@ -348,7 +557,9 @@ class MockAKRServer:
         confidence_histogram.labels(mode=self.current_mode.value).observe(confidence)
 
         # Select sources based on route
-        sources = random.sample(ROUTE_SOURCES.get(route, ["internal_docs"]), k=random.randint(1, 2))
+        available_sources = ROUTE_SOURCES.get(route, ["internal_docs"])
+        num_sources = min(len(available_sources), random.randint(1, 2))
+        sources = random.sample(available_sources, k=num_sources)
 
         # Simulate latency
         latency_ms = random.randint(config.min_latency_ms, config.max_latency_ms)
@@ -411,7 +622,7 @@ async def query(request: QueryRequest) -> AKRResponse:
     """Query endpoint that generates mock AKR responses.
 
     Args:
-        request: Query request with user query
+        request: Query request with query, golden answer, expected route, and entities
 
     Returns:
         Generated AKR response
@@ -419,8 +630,19 @@ async def query(request: QueryRequest) -> AKRResponse:
     Raises:
         HTTPException: If error simulation is triggered
     """
-    logger.debug("mock_akr_query_received", query=request.query[:100])
-    return await mock_server.generate_response(request.query)
+    logger.info(
+        "mock_akr_query_received",
+        query=request.query[:100],
+        has_golden=request.golden_answer is not None,
+        has_entities=request.expected_entities is not None,
+        entity_count=len(request.expected_entities) if request.expected_entities else 0,
+    )
+    return await mock_server.generate_response(
+        request.query,
+        request.golden_answer,
+        request.expected_route,
+        request.expected_entities,
+    )
 
 
 @app.post("/mode/{mode}")
