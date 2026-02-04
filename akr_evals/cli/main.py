@@ -198,18 +198,28 @@ def config_validate(
         warnings: list[str] = []
         errors: list[str] = []
 
-        # Check API keys
-        if settings.openai_api_key is None and settings.anthropic_api_key is None:
-            warnings.append("No API keys configured. LLM judge will not work.")
+        # Check API keys - now aware of fallback behavior
+        has_openai = settings.openai_api_key is not None
+        has_anthropic = settings.anthropic_api_key is not None
+
+        if not has_openai and not has_anthropic:
+            warnings.append(
+                "No API keys configured. LLM judge will not work. "
+                "Set OPENAI_API_KEY or ANTHROPIC_API_KEY environment variable."
+            )
 
         # Check LangFuse
-        if settings.langfuse.enabled and (
-            settings.langfuse.public_key is None or settings.langfuse.secret_key is None
-        ):
-            warnings.append(
-                "LangFuse is enabled but keys are not configured. "
-                "Set LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY environment variables."
+        if settings.langfuse.enabled:
+            has_langfuse_keys = (
+                settings.langfuse_public_key is not None and
+                settings.langfuse_secret_key is not None
             )
+
+            if not has_langfuse_keys:
+                warnings.append(
+                    "LangFuse is enabled but keys are not configured. "
+                    "Set LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY environment variables."
+                )
 
         # Check thresholds
         if settings.thresholds.min_accuracy < 0.5:

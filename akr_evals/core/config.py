@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -80,15 +80,27 @@ class LangfuseConfig(BaseModel):
     secret_key: Annotated[str | None, Field(description="LangFuse secret key")] = None
 
 
+class DashboardConfig(BaseModel):
+    """Configuration for Streamlit dashboard."""
+
+    show_static_pages: Annotated[
+        bool,
+        Field(description="Show educational pages (Executive Summary, etc.)"),
+    ] = False  # Hidden by default - dashboard focuses on data visualization
+
+
 class Settings(BaseSettings):
     """Root configuration settings combining all sub-configurations.
 
     Configuration is loaded in the following precedence order (highest to lowest):
-    1. Environment variables (AKR_EVALS_* prefix for app config)
-    2. YAML configuration file
-    3. Model default values
+    1. Prefixed environment variables (AKR_EVALS_* prefix)
+    2. Unprefixed environment variables (OPENAI_API_KEY, LANGFUSE_*, etc.)
+    3. YAML configuration file (for non-sensitive settings)
+    4. Model default values
 
-    Sensitive values (API keys) are ONLY loaded from environment variables.
+    API keys are ONLY loaded from environment variables (never from YAML).
+    Both prefixed (AKR_EVALS_OPENAI_API_KEY) and unprefixed (OPENAI_API_KEY)
+    environment variable names are supported for API keys.
     """
 
     model_config = SettingsConfigDict(
@@ -103,12 +115,53 @@ class Settings(BaseSettings):
     mock_akr: MockAKRConfig = Field(default_factory=MockAKRConfig)
     database: DatabaseConfig = Field(default_factory=DatabaseConfig)
     langfuse: LangfuseConfig = Field(default_factory=LangfuseConfig)
+    dashboard: DashboardConfig = Field(default_factory=DashboardConfig)
 
     # API keys - ONLY from environment variables
     openai_api_key: Annotated[str | None, Field(description="OpenAI API key")] = None
     anthropic_api_key: Annotated[str | None, Field(description="Anthropic API key")] = None
     langfuse_public_key: Annotated[str | None, Field(description="LangFuse public key")] = None
     langfuse_secret_key: Annotated[str | None, Field(description="LangFuse secret key")] = None
+
+    @model_validator(mode='after')
+    def load_unprefixed_api_keys(self) -> 'Settings':
+        """Load API keys from standard unprefixed env vars if prefixed not set.
+
+        This allows users to use industry-standard env var names:
+        - OPENAI_API_KEY (standard) or AKR_EVALS_OPENAI_API_KEY (app-specific)
+        - ANTHROPIC_API_KEY (standard) or AKR_EVALS_ANTHROPIC_API_KEY (app-specific)
+        - LANGFUSE_PUBLIC_KEY (standard) or AKR_EVALS_LANGFUSE_PUBLIC_KEY (app-specific)
+        - LANGFUSE_SECRET_KEY (standard) or AKR_EVALS_LANGFUSE_SECRET_KEY (app-specific)
+
+        Precedence:
+        1. Prefixed env vars (AKR_EVALS_*) take priority
+        2. Unprefixed env vars (OPENAI_API_KEY) used as fallback
+        """
+        # OpenAI API Key
+        if self.openai_api_key is None:
+            unprefixed = os.getenv("OPENAI_API_KEY")
+            if unprefixed:
+                self.openai_api_key = unprefixed
+
+        # Anthropic API Key
+        if self.anthropic_api_key is None:
+            unprefixed = os.getenv("ANTHROPIC_API_KEY")
+            if unprefixed:
+                self.anthropic_api_key = unprefixed
+
+        # LangFuse Public Key
+        if self.langfuse_public_key is None:
+            unprefixed = os.getenv("LANGFUSE_PUBLIC_KEY")
+            if unprefixed:
+                self.langfuse_public_key = unprefixed
+
+        # LangFuse Secret Key
+        if self.langfuse_secret_key is None:
+            unprefixed = os.getenv("LANGFUSE_SECRET_KEY")
+            if unprefixed:
+                self.langfuse_secret_key = unprefixed
+
+        return self
 
     @classmethod
     def from_yaml(cls, yaml_path: Path) -> "Settings":

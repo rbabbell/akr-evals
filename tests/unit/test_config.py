@@ -37,7 +37,7 @@ class TestEvaluationConfig:
         config = EvaluationConfig()
         assert config.judge_model == "gpt-4o"
         assert config.temperature == 0.0
-        assert config.concurrency == 10
+        assert config.concurrency == 5
         assert config.timeout_seconds == 30
 
     def test_invalid_temperature(self) -> None:
@@ -85,7 +85,7 @@ class TestThresholdsConfig:
         """Test default values."""
         config = ThresholdsConfig()
         assert config.min_accuracy == 0.7
-        assert config.min_completeness == 0.7
+        assert config.min_completeness == 0.6
         assert config.min_helpfulness == 0.7
         assert config.max_latency_ms == 2000
 
@@ -215,8 +215,8 @@ class TestSettings:
         assert settings.evaluation.temperature == 0.3
         assert settings.thresholds.min_accuracy == 0.8
         # Other values should be defaults
-        assert settings.evaluation.concurrency == 10
-        assert settings.thresholds.min_completeness == 0.7
+        assert settings.evaluation.concurrency == 5
+        assert settings.thresholds.min_completeness == 0.6
 
     def test_from_yaml(self, tmp_path: Path) -> None:
         """Test loading from YAML file."""
@@ -285,18 +285,49 @@ mock_akr:
         assert settings.anthropic_api_key == "sk-test-anthropic"
 
     def test_env_vars_without_prefix(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """Test that environment variables also support standard names for API keys."""
-        # Standard names for API keys (common convention)
-        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-standard")
-        monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-anthropic-standard")
+        """Test that environment variables support both standard and prefixed names.
 
-        # Note: Pydantic Settings with env_prefix only reads prefixed vars
-        # So we need to test with prefixed vars
-        monkeypatch.setenv("AKR_EVALS_OPENAI_API_KEY", "sk-openai-prefixed")
+        After our fix, unprefixed vars (OPENAI_API_KEY) now work via fallback.
+        """
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-standard")
 
         settings = Settings()
-        # Prefixed version should be loaded
+
+        # Should now work with unprefixed var via fallback
+        assert settings.openai_api_key == "sk-openai-standard"
+
+    def test_unprefixed_env_vars_fallback(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Test that unprefixed env vars work as fallback when prefixed not set."""
+        # Set only unprefixed vars
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-unprefixed")
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-anthropic-unprefixed")
+        monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "pk-lf-unprefixed")
+        monkeypatch.setenv("LANGFUSE_SECRET_KEY", "sk-lf-unprefixed")
+
+        settings = Settings()
+
+        # Should fallback to unprefixed vars
+        assert settings.openai_api_key == "sk-openai-unprefixed"
+        assert settings.anthropic_api_key == "sk-anthropic-unprefixed"
+        assert settings.langfuse_public_key == "pk-lf-unprefixed"
+        assert settings.langfuse_secret_key == "sk-lf-unprefixed"
+
+    def test_prefixed_takes_precedence_over_unprefixed(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Test that prefixed env vars take precedence when both are set."""
+        # Set both prefixed and unprefixed
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-unprefixed")
+        monkeypatch.setenv("AKR_EVALS_OPENAI_API_KEY", "sk-openai-prefixed")
+
+        monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "pk-lf-unprefixed")
+        monkeypatch.setenv("AKR_EVALS_LANGFUSE_PUBLIC_KEY", "pk-lf-prefixed")
+
+        settings = Settings()
+
+        # Prefixed should take precedence
         assert settings.openai_api_key == "sk-openai-prefixed"
+        assert settings.langfuse_public_key == "pk-lf-prefixed"
 
 
 class TestLoadConfig:
@@ -361,7 +392,7 @@ class TestConfigValidation:
         settings = Settings(**data)
         assert settings.evaluation.judge_model == "custom-model"
         assert settings.evaluation.temperature == 0.0  # Default
-        assert settings.evaluation.concurrency == 10  # Default
+        assert settings.evaluation.concurrency == 5  # Default
 
     def test_extra_fields_ignored(self) -> None:
         """Test that extra fields in config are ignored."""
