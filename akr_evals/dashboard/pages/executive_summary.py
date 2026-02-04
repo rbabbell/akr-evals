@@ -67,7 +67,7 @@ def render() -> None:
             Production-Grade AI Evaluation Infrastructure
         </p>
         <p style="font-size: 1.1rem; opacity: 0.9; margin-top: 1.5rem;">
-            Automated regression detection for a 400-engineer organization with proven results and expansion roadmap
+            Automated regression detection for enterprise AI systems with proven results
         </p>
     </div>
     """, unsafe_allow_html=True)
@@ -80,8 +80,8 @@ def render() -> None:
     with col1:
         st.markdown("""
         <div class="metric-card">
-            <p class="metric-value">$240K</p>
-            <p class="metric-label">Annual Savings</p>
+            <p class="metric-value">$200K+</p>
+            <p class="metric-label">Impact Prevented</p>
             <p style="color: #94a3b8; font-size: 0.85rem; margin-top: 0.5rem;">
                 Prevented productivity loss from AI failures
             </p>
@@ -133,7 +133,7 @@ def render() -> None:
         ### AI Systems Fail Silently
 
         The Agentic Knowledge Router (AKR)—an MCP-Federated AI system for developer Q&A with
-        multi-source retrieval—was deployed to serve a **400-engineer organization**. Unlike traditional software, AI systems can
+        multi-source retrieval—was deployed to serve **200+ team members**. Unlike traditional software, AI systems can
         degrade without obvious errors—returning outdated information, missing context, or providing
         incorrect guidance.
 
@@ -155,13 +155,12 @@ def render() -> None:
     with col2:
         st.metric("Daily Queries", "2,000+", help="Technical queries processed daily")
         st.metric("Critical Domains", "5", help="Onboarding, Policy, Debugging, Incidents, Architecture")
-        st.metric("Engineers Served", "400", help="Current deployment scale")
+        st.metric("Team Members Served", "200+", help="Current deployment scale")
         st.metric("Avg Incident Cost", "$15K", help="Average cost of AI-driven mistakes")
 
     st.info("""
-    **🚀 Expansion Roadmap:** Following successful deployment to the initial 400-engineer organization,
-    the system was designed to scale across additional engineering teams and eventually
-    company-wide, potentially serving 2,000+ technical staff.
+    **🚀 Scalable Design:** The evaluation infrastructure is designed to scale across
+    additional engineering teams and use cases, supporting organization-wide AI quality assurance.
     """)
 
     st.markdown("---")

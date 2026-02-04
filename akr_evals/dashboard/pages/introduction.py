@@ -66,7 +66,7 @@ def render() -> None:
     # Title with business focus
     st.markdown("""
     # 🎯 Problem & Solution
-    ### Preventing AI Failures in a 400-Engineer Organization
+    ### Preventing AI Failures in Enterprise AI Systems
     """)
 
     st.markdown("---")
@@ -98,21 +98,21 @@ def render() -> None:
         - **Context sensitivity**: Minor prompt changes cascade into major behavioral shifts
         - **Silent failures**: No error messages, just progressively worse answers
 
-        **The Agentic Knowledge Router (AKR)**—an MCP-Federated AI system for developer Q&A with multi-source retrieval—was deployed to process **2,000+ queries daily** from a **400-engineer organization**.
+        **The Agentic Knowledge Router (AKR)**—an MCP-Federated AI system for developer Q&A with multi-source retrieval—was deployed to process **2,000+ queries daily** serving **200+ team members**.
         When it failed, engineering productivity and decision-making capability were directly impacted.
         """)
 
     with col2:
         st.markdown("### ⚠️ **Failure Impact**")
         st.metric("Daily Risk Exposure", "$10K", help="Potential daily loss from bad decisions")
-        st.metric("Engineers Affected", "400", help="Current deployment")
+        st.metric("Team Members Affected", "200+", help="Current deployment")
         st.metric("Query Volume", "2K/day", help="Critical technical queries")
         st.metric("Detection Time", "1-2 weeks", help="Current manual detection", delta="-90%", delta_color="inverse")
 
     # Real-World Case Studies
     st.markdown("---")
     st.markdown("## 📊 Real-World Failure Scenarios")
-    st.markdown("*Actual incidents from our 400-engineer deployment:*")
+    st.markdown("*Scenarios based on enterprise AI deployments:*")
 
     case_studies = [
         {
@@ -160,7 +160,7 @@ def render() -> None:
         <h2 style="margin: 0 0 1rem 0;">✅ The Solution: AKR-Evals</h2>
         <p style="font-size: 1.25rem; margin-bottom: 0;">
             Automated evaluation infrastructure that catches AI regressions before production deployment,
-            proven at scale with our 400-engineer organization.
+            proven at enterprise scale.
         </p>
     </div>
     """, unsafe_allow_html=True)
@@ -324,16 +324,16 @@ def render() -> None:
         if i == 0:
             st.markdown("---")
 
-    # Expansion Plans
+    # Scalability
     st.markdown("---")
     st.info("""
-    **🚀 Scaling Beyond 400 Engineers**
+    **🚀 Scalable Design**
 
-    The initial deployment served a 400-engineer organization with demonstrated success.
-    The planned expansion roadmap included:
-    - **Phase 2**: Additional 600 engineers across platform teams
-    - **Phase 3**: Company-wide rollout to 2,000+ technical staff
-    - **Phase 4**: External API for partner integrations
+    The evaluation infrastructure is designed to scale across additional engineering teams
+    and use cases, supporting organization-wide AI quality assurance with:
+    - **Modular architecture**: Easy to extend for new domains and use cases
+    - **API-first design**: Seamless integration with existing CI/CD pipelines
+    - **Cost-optimized**: Efficient resource usage for enterprise-scale evaluation
     """)
 
     # Call to Action
