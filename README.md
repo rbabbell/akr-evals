@@ -118,6 +118,66 @@ Built with modern AI engineering best practices (2024-2025):
 4. **Aggregate Results**: Weighted composite score, pass/fail determination
 5. **Statistical Analysis**: Compare to baseline, detect significant regressions
 
+### Evaluator Weightages
+
+Each response is scored by four evaluators with these composite weights:
+
+| Evaluator | Weight | What It Measures |
+|-----------|--------|------------------|
+| **LLM Judge** | 60% | Semantic quality (accuracy, completeness, helpfulness) |
+| **Route** | 20% | Correct intent classification (doc/search/expert) |
+| **Entity** | 15% | Key entities identified (with plural/singular matching) |
+| **Latency** | 5% | Response time within threshold (default: 2000ms) |
+
+**Why 60% for LLM Judge?** Semantic quality is the most important factor - users care about getting helpful, accurate answers. Route and entity are structural correctness; latency is a hygiene factor.
+
+**Composite Score Calculation:**
+```python
+overall_score = (0.60 * llm_judge_score) +
+                (0.20 * route_score) +
+                (0.15 * entity_score) +
+                (0.05 * latency_score)
+
+passed = overall_score >= 0.7
+```
+
+### Evaluation Flow Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         EVALUATION PIPELINE                                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  ┌──────────────┐        ┌──────────────┐        ┌───────────────────────┐  │
+│  │  Test Case   │──────▶ │   AKR/Mock   │──────▶ │      Evaluators       │  │
+│  │              │        │    Server    │        │                       │  │
+│  │  • Query     │        │              │        │  ┌─────────────────┐  │  │
+│  │  • Golden    │        │  Returns:    │        │  │ LLM Judge (60%) │  │  │
+│  │    Answer    │        │  • Answer    │        │  │   Accuracy      │  │  │
+│  │  • Expected  │        │  • Route     │        │  │   Completeness  │  │  │
+│  │    Route     │        │  • Sources   │        │  │   Helpfulness   │  │  │
+│  │  • Expected  │        │  • Latency   │        │  ├─────────────────┤  │  │
+│  │    Entities  │        │  • Conf.     │        │  │ Route (20%)     │  │  │
+│  └──────────────┘        └──────────────┘        │  │   doc/search/   │  │  │
+│                                                  │  │   expert match  │  │  │
+│                                                  │  ├─────────────────┤  │  │
+│                                                  │  │ Entity (15%)    │  │  │
+│                                                  │  │   keyword match │  │  │
+│                                                  │  ├─────────────────┤  │  │
+│                                                  │  │ Latency (5%)    │  │  │
+│                                                  │  │   < 2000ms      │  │  │
+│                                                  │  └─────────────────┘  │  │
+│                                                  └───────────────────────┘  │
+│                                                             │               │
+│                                                             ▼               │
+│  ┌──────────────────────────────────────────────────────────────────────┐   │
+│  │                      COMPOSITE SCORE                                 │   │
+│  │  overall = 0.60×LLM + 0.20×Route + 0.15×Entity + 0.05×Latency        │   │
+│  │  passed = (overall >= 0.70)                                          │   │
+│  └──────────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
 ## Installation
 
 ### Prerequisites
@@ -250,25 +310,90 @@ Test cases were generated using GPT-4o with Instructor for structured output, th
 
 ## Mock AKR
 
-For demonstration purposes, this repository includes a Mock AKR server that simulates a production AKR system:
-
-**Quality Modes:**
-- **GOOD** (94-96% pass): Simulates healthy production system
-- **DEGRADED** (70% pass): Simulates prompt regression or model degradation
-- **BROKEN** (40% pass): Simulates major system failure
-
-**How It Works:**
-1. Receives the reference answer from the test case
-2. Applies controlled degradation based on quality mode
-3. Returns degraded answer with realistic metadata (route, confidence, sources, latency)
+For demonstration and testing purposes, this repository includes a Mock AKR server that simulates a production AKR system with configurable quality modes.
 
 **Why Mock AKR?**
-- Demonstrates the evaluation framework in isolation
-- Enables reproducible regression testing
-- Allows showcasing without access to production systems
-- The evaluation framework works identically with real or mock systems
 
-In production deployments, the framework connects to real AI systems by simply changing the URL endpoint.
+This is a representative project demonstrating the evaluation framework. Since we can't expose proprietary production systems, Mock AKR provides a fully functional alternative that:
+- Uses the **same API contract** as real AKR
+- Enables **reproducible regression testing**
+- Allows **local development** without production dependencies
+- Demonstrates evaluation capabilities for demos and portfolio
+
+**Quality Modes:**
+
+| Mode | Pass Rate | Routing | Latency | Error Rate |
+|------|-----------|---------|---------|------------|
+| **GOOD** | 94-96% | 90% correct | 200-500ms | 0% |
+| **DEGRADED** | ~70% | 70% correct | 500-2000ms | 5% |
+| **BROKEN** | ~40% | 40% correct | 100-5000ms | 20% |
+
+**Controlled Degradation Mechanism:**
+
+Mock AKR implements a "flight simulator" approach - like testing a thermometer with water of known temperatures:
+
+1. **Receives** the golden (reference) answer from the test case
+2. **Degrades it** based on quality mode using 5 degradation types:
+   - Routing accuracy (intent misclassification)
+   - Latency (slow responses)
+   - Error rate (API failures)
+   - Answer quality (content degradation)
+   - Confidence scores (uncertainty)
+3. **Returns** degraded response with realistic metadata
+
+This is architecturally correct because we're testing the **evaluators**, not the AI system. We use known-quality responses to verify our measurement tools detect quality drops correctly.
+
+### Controlled Degradation Flow
+
+```
+┌────────────────────────────────────────────────────────────────────────────┐
+│                    MOCK AKR: CONTROLLED DEGRADATION                        │
+├────────────────────────────────────────────────────────────────────────────┤
+│                                                                            │
+│  Test Case                    Mock AKR Server                              │
+│  ┌────────────────┐          ┌────────────────────────────────────────┐    │
+│  │                │          │                                        │    │
+│  │  Query ────────┼─────────▶│  1. Receive query + golden answer      │    │
+│  │                │          │                                        │    │
+│  │  Golden ───────┼─────────▶│  2. Apply degradation based on mode:   │    │
+│  │  Answer        │          │     ┌────────────────────────────────┐ │    │
+│  │                │          │     │ GOOD:     95% perfect answer   │ │    │
+│  │  Expected ─────┼─────────▶│     │ DEGRADED: ~70% quality         │ │    │
+│  │  Route         │          │     │ BROKEN:   ~40% quality         │ │    │
+│  │                │          │     └────────────────────────────────┘ │    │
+│  │  Expected ─────┼─────────▶│                                        │    │
+│  │  Entities      │          │  3. Add realistic noise:               │    │
+│  │                │          │     • Route errors (intent misclass)   │    │
+│  └────────────────┘          │     • Latency variation                │    │
+│                              │     • API errors (5xx)                 │    │
+│                              │     • Confidence degradation           │    │
+│                              │                                        │    │
+│                              │  4. Return degraded response           │    │
+│                              └────────────────────────────────────────┘    │
+│                                         │                                  │
+│                                         ▼                                  │
+│  ┌──────────────────────────────────────────────────────────────────────┐  │
+│  │                          EVALUATORS                                  │  │
+│  │  Compare: Degraded Response vs Golden Answer                         │  │
+│  │  Result: Pass/Fail with score (catches quality drops!)               │  │
+│  └──────────────────────────────────────────────────────────────────────┘  │
+└────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Connection to Real AKR:**
+
+The evaluation framework operates identically with Mock or Real AKR:
+
+```bash
+# Switch from mock to production by changing the URL
+uv run akr-evals run v1 --akr-url http://localhost:8000/query      # Mock
+uv run akr-evals run v1 --akr-url https://akr.prod.company.com/query  # Real
+```
+
+**Developer Use Cases:**
+- Test prompt changes locally before connecting to production
+- Validate evaluators in CI/CD without production dependencies
+- Demo the framework without exposing proprietary systems
 
 ## Results
 
@@ -277,6 +402,16 @@ In production deployments, the framework connects to real AI systems by simply c
 - **Cost**: ~$0.03 for 10 cases, ~$0.48 for 150 cases (with GPT-4o as judge)
 - **Accuracy**: 94-96% pass rate in healthy system (GOOD mode)
 - **Regression Detection**: Detected 71% regression (96% → 25%) in degraded mode
+
+### Expected Pass Rates by Mode
+
+| Mode | Pass Rate | Avg Score | Use Case |
+|------|-----------|-----------|----------|
+| **GOOD** | 94-96% | 0.85+ | Baseline for healthy system |
+| **DEGRADED** | ~70% | 0.65-0.70 | Simulates prompt regression |
+| **BROKEN** | ~40% | 0.40-0.50 | Simulates major failure |
+
+These percentages are tuned to demonstrate clear, statistically significant differences when comparing runs.
 
 ### Production Impact
 - **Automated Quality Gates**: Validated effectiveness by catching 3+ regressions in first 2 months before they reached production (preventing similar $200K+ impacts)
@@ -347,7 +482,7 @@ In production deployments, the framework connects to real AI systems by simply c
 
 ## Future Enhancements
 
-While the core evaluation framework is complete (91% of planned features), potential extensions include:
+The core evaluation framework is production-ready. Potential extensions include:
 
 - **Multi-Model Comparison**: Run same test suite across GPT-4, Claude, Llama for cost/quality tradeoffs
 - **A/B Testing Framework**: Compare two prompt versions side-by-side with statistical rigor

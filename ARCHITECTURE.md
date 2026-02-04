@@ -130,38 +130,38 @@ For each question, include:
 **Rationale:**
 - **Different quality aspects**: Routing correctness ≠ answer quality
 - **Independent failures**: Can have correct route but bad answer quality
-- **Weighted importance**: LLM Judge (40%), Route (30%), Entity (20%), Latency (10%)
+- **Weighted importance**: LLM Judge (60%), Route (20%), Entity (15%), Latency (5%)
 - **Actionable feedback**: Know which dimension regressed
 
 **Evaluator Breakdown:**
 
-1. **Route Evaluator** (30% weight):
-   - Exact match: doc/sme/both
+1. **LLM Judge** (60% weight):
+   - Semantic quality assessment (accuracy, completeness, helpfulness)
+   - Highest weight because answer quality is most important
+   - Catches subtle quality issues
+
+2. **Route Evaluator** (20% weight):
+   - Exact match: doc/search/expert
    - Critical for intent classification accuracy
    - Fast, deterministic, no API costs
 
-2. **Entity Evaluator** (20% weight):
+3. **Entity Evaluator** (15% weight):
    - Fuzzy matching with plural/singular normalization
    - Ensures key terms are identified ("authentication" ≈ "auth")
    - Validates information extraction quality
 
-3. **Latency Evaluator** (10% weight):
+4. **Latency Evaluator** (5% weight):
    - Threshold-based: <2s excellent, 2-5s good, >5s poor
    - Catches performance regressions
-   - Important for user experience
-
-4. **LLM Judge** (40% weight):
-   - Semantic quality assessment
-   - Highest weight because answer quality is most important
-   - Catches subtle quality issues
+   - Hygiene factor for user experience
 
 **Composite Score Formula:**
 ```
 composite_score = (
-    route_score * 0.30 +
-    entity_score * 0.20 +
-    latency_score * 0.10 +
-    llm_judge_score * 0.40
+    llm_judge_score * 0.60 +
+    route_score * 0.20 +
+    entity_score * 0.15 +
+    latency_score * 0.05
 )
 ```
 
