@@ -2,6 +2,7 @@
 
 import streamlit as st
 
+from akr_evals.core.config import load_config
 from akr_evals.dashboard.pages import (
     comparison,
     cost,
@@ -11,6 +12,29 @@ from akr_evals.dashboard.pages import (
     overview,
     run_detail,
 )
+
+# Load configuration
+config = load_config()
+
+# Define all pages: (display_name, module, is_static)
+# Static pages are educational/marketing content
+# Dynamic pages show real evaluation data from the database
+ALL_PAGES = [
+    ("Executive Summary", executive_summary, True),
+    ("Problem & Solution", introduction, True),
+    ("Technical Architecture", methodology, True),
+    ("Results Dashboard", overview, False),
+    ("Run Analysis", run_detail, False),
+    ("Regression Detection", comparison, False),
+    ("Cost Analytics", cost, False),
+]
+
+# Filter pages based on configuration
+# By default, hide static pages to focus on data visualization
+if config.dashboard.show_static_pages:
+    visible_pages = [(name, mod) for name, mod, _ in ALL_PAGES]
+else:
+    visible_pages = [(name, mod) for name, mod, is_static in ALL_PAGES if not is_static]
 
 # Page configuration
 st.set_page_config(
@@ -201,17 +225,10 @@ st.sidebar.markdown(
 st.sidebar.markdown("---")
 
 # Navigation with better organization
+# Use dynamically filtered page list based on config
 page = st.sidebar.radio(
     "📍 Navigation",
-    [
-        "Executive Summary",
-        "Problem & Solution",
-        "Technical Architecture",
-        "Results Dashboard",
-        "Run Analysis",
-        "Regression Detection",
-        "Cost Analytics",
-    ],
+    [name for name, _ in visible_pages],
     index=0,
 )
 
@@ -225,18 +242,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Route to appropriate page with new naming
-if page == "Executive Summary":
-    executive_summary.render()
-elif page == "Problem & Solution":
-    introduction.render()
-elif page == "Technical Architecture":
-    methodology.render()
-elif page == "Results Dashboard":
-    overview.render()
-elif page == "Run Analysis":
-    run_detail.render()
-elif page == "Regression Detection":
-    comparison.render()
-elif page == "Cost Analytics":
-    cost.render()
+# Route to appropriate page dynamically
+for page_name, page_module in visible_pages:
+    if page == page_name:
+        page_module.render()
+        break

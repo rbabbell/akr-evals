@@ -26,3 +26,9 @@ database:
 
 langfuse:
   enabled: true
+
+dashboard:
+  # Show educational/static pages (Executive Summary, Problem & Solution, Technical Architecture)
+  # Set to true to include these pages in navigation, false to hide them
+  # Default: false - dashboard focuses on data visualization
+  show_static_pages: false
