@@ -2,7 +2,7 @@
 
 **Systematic regression testing and quality measurement for LLM-powered systems**
 
-AKR-Evals is a production-grade evaluation framework built for the Agentic Knowledge Router (AKR) system—an AI-powered knowledge assistant for engineering teams. It provides automated quality gates, regression detection, and cost/performance optimization for AI systems in production.
+AKR-Evals is a production-grade evaluation framework built for the [Agentic Knowledge Router (AKR)](https://github.com/rbabbell/agentic-knowledge-router) system—an AI-powered knowledge assistant for engineering teams. It provides automated quality gates, regression detection, and cost/performance optimization for AI systems in production.
 
 ## The Problem
 
