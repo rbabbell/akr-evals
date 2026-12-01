@@ -1,20 +1,20 @@
-# AKR-Evals: Production AI Evaluation Infrastructure
+# AKR-Evals: AI Evaluation Infrastructure
 
 **Systematic regression testing and quality measurement for LLM-powered systems**
 
-AKR-Evals is a production-grade evaluation framework built for the [Agentic Knowledge Router (AKR)](https://github.com/rbabbell/agentic-knowledge-router) system—an AI-powered knowledge assistant for engineering teams. It provides automated quality gates, regression detection, and cost/performance optimization for AI systems in production.
+**What this repository is.** A reference implementation that I wrote independently, for demonstration, of the kind of AI evaluation framework I have built and shipped to production. It contains no code, data or configuration from any employer.
+
+AKR-Evals is an evaluation framework built for the [Agentic Knowledge Router (AKR)](https://github.com/rbabbell/agentic-knowledge-router) system—an AI-powered knowledge assistant for engineering teams. It provides automated quality gates, regression detection, and cost/performance optimization for AI systems in production.
 
 ## The Problem
 
-After deploying AKR to production, a critical gap emerged: **AI systems fail silently**. A prompt optimization that seemed promising caused a 15% regression in architecture-related questions—but this was only discovered weeks later when users complained. There was no systematic way to measure AI quality or detect regressions before deployment.
+**AI systems fail silently.** A prompt change that looks like an improvement can degrade one category of questions, and without measurement that is found only weeks later, when users complain. Teams need a systematic way to measure AI quality and detect regressions before deployment.
 
 Traditional testing approaches don't work for AI:
 - Same input → different outputs (stochastic)
 - Quality degrades semantically, not syntactically
 - No stack traces or error messages
 - Human evaluation doesn't scale
-
-**Impact**: After experiencing production regressions with $200K+ impact from incorrect guidance leading to architecture mistakes, debugging delays, and compliance issues, this framework was built to prevent such problems through systematic quality measurement.
 
 ## The Solution
 
@@ -24,7 +24,7 @@ AKR-Evals provides systematic, automated evaluation for AI systems:
 2. **Multi-Dimensional Evaluation**: Route accuracy, entity extraction, latency, and LLM-as-Judge semantic quality scoring
 3. **Fast Feedback**: 30-second evaluation cycles for 10 test cases enable developer iteration
 4. **Cost Optimization**: Track token usage and API costs to optimize model selection
-5. **Production Integration**: CLI, REST API, and CI/CD integration for automated quality gates
+5. **Integration**: CLI, REST API, and CI/CD integration for automated quality gates
 
 ## Key Features
 
@@ -186,6 +186,7 @@ passed = overall_score >= 0.7
 
 ```bash
 # Clone repository
+git clone https://github.com/rbabbell/akr-evals.git
 cd akr-evals
 
 # Install dependencies (uses uv for fast installation)
@@ -312,7 +313,7 @@ For demonstration and testing purposes, this repository includes a Mock AKR serv
 
 **Why Mock AKR?**
 
-This is a representative project demonstrating the evaluation framework. Since we can't expose proprietary production systems, Mock AKR provides a fully functional alternative that:
+This is a reference implementation. Mock AKR stands in for a real system under test. It:
 - Uses the **same API contract** as real AKR
 - Enables **reproducible regression testing**
 - Allows **local development** without production dependencies
@@ -399,7 +400,7 @@ uv run akr-evals run v1 --akr-url https://akr.prod.company.com/query  # Real
 - **Evaluation Speed**: 30 seconds for 10 cases, 2-3 minutes for 150 cases
 - **Cost**: ~$0.03 for 10 cases, ~$0.48 for 150 cases (with GPT-4o as judge)
 - **Accuracy**: 94-96% pass rate in healthy system (GOOD mode)
-- **Regression Detection**: Detected 71% regression (96% → 25%) in degraded mode
+- **Regression Detection**: GOOD mode (96%) against DEGRADED mode (70%) is flagged as a significant regression (p-value 0.0001)
 
 ### Expected Pass Rates by Mode
 
@@ -410,12 +411,6 @@ uv run akr-evals run v1 --akr-url https://akr.prod.company.com/query  # Real
 | **BROKEN** | ~40% | 0.40-0.50 | Simulates major failure |
 
 These percentages are tuned to demonstrate clear, statistically significant differences when comparing runs.
-
-### Production Impact
-- **Automated Quality Gates**: Validated effectiveness by catching 3+ regressions in first 2 months before they reached production (preventing similar $200K+ impacts)
-- **Developer Velocity**: 30-second feedback loop enabled rapid prompt iteration
-- **Cost Optimization**: Identified that GPT-4o-mini performed 90% as well as GPT-4o at 1/10 the cost
-- **Team Confidence**: Engineers could experiment with prompts knowing regressions would be caught
 
 ## Key Design Decisions
 
@@ -451,7 +446,7 @@ These percentages are tuned to demonstrate clear, statistically significant diff
 **Decision**: Generate test cases using GPT-4o + Instructor, then human-validate.
 
 **Rationale**:
-- As a representative implementation, chose to use synthetic data instead of production queries to avoid any risk of exposing proprietary information
+- Synthetic data keeps the repository free of any proprietary information
 - LLM generation ensures diversity and coverage
 - Human validation ensures realism and quality (92% passed realism check)
 - Versioning allows reproducibility
@@ -476,11 +471,9 @@ These percentages are tuned to demonstrate clear, statistically significant diff
 - T-test for continuous metrics (scores, latency)
 - Real example: GOOD mode (96%) vs DEGRADED (70%) yields p-value 0.0001 (highly significant)
 
-**Production Impact**: Prevented 2 false alarms from random LLM variation while catching 3 real regressions before production.
-
 ## Future Enhancements
 
-The core evaluation framework is production-ready. Potential extensions include:
+The core evaluation framework is complete. Potential extensions include:
 
 - **Multi-Model Comparison**: Run same test suite across GPT-4, Claude, Llama for cost/quality tradeoffs
 - **A/B Testing Framework**: Compare two prompt versions side-by-side with statistical rigor
@@ -491,41 +484,6 @@ The core evaluation framework is production-ready. Potential extensions include:
 ### Domain Extensibility
 
 AKR-Evals' evaluation methodology extends beyond the Agentic Knowledge Router to other LLM-powered Q&A systems. The framework combines rule-based evaluators (routing accuracy, entity extraction, latency thresholds) with LLM-as-Judge semantic assessment (accuracy, completeness, helpfulness). Its abstract evaluator base class enables custom quality metrics through inheritance, allowing adaptation to domain-specific requirements. While initially designed for AKR, the architecture patterns—multi-dimensional evaluation, statistical regression detection, DuckDB analytics—can be applied to chatbots, content generation systems, and conversational AI with schema modifications to match each system's output structure.
-
-## 🏭 Production Context
-
-This is the production AI evaluation infrastructure I built that prevented quality regressions in the Agentic Knowledge Router system. The evaluation methodology, statistical analysis patterns, and multi-dimensional quality measurement reflect the actual production implementation. Test cases use synthetic data instead of production queries to protect proprietary information, but the core architecture, evaluation logic, and technical patterns remain unchanged.
-
-**Production Deployment:**
-- Deployed to production environment supporting AI-powered knowledge routing system
-- Prevented $200K+ in productivity losses by detecting regressions before deployment (based on impact from incorrect guidance causing architecture rework, debugging delays, and compliance remediation)
-- Enabled engineering team to confidently iterate on prompts and model changes
-- Reduced evaluation time from manual user testing (weeks) to automated tests (minutes)
-- Deployed to production supporting the development team building AKR (Agentic Knowledge Router) serving 200+ team members
-
-**Technical Authenticity:**
-- Modern AI tooling stack (uv, Ruff, Pydantic v2, Instructor, DuckDB, Polars)
-- LLM-as-Judge evaluation with GPT-4 for semantic quality assessment
-- Statistical regression detection with chi-squared and t-tests for confidence
-- Multi-dimensional evaluation: routing accuracy, entity extraction, latency, semantic quality
-- Production observability with LangFuse automatic tracing
-- Comprehensive testing: unit, integration, and end-to-end coverage
-
-**Business Impact:**
-- **Cost optimization**: Identified GPT-4o-mini performed 90% as well at 1/10th the cost
-- **Quality gates**: Prevented 71% regression from 96% → 25% pass rate (degraded mode detection)
-- **Fast feedback**: 30-second evaluation cycles enabled developer experimentation
-- **Production confidence**: Statistical significance testing proved regressions were real
-- **Team scalability**: Dashboard enabled non-technical stakeholders to monitor AI quality
-
-**Architecture Highlights:**
-- 150 synthetic test cases across 5 categories (used instead of production queries to avoid proprietary information exposure)
-- DuckDB analytics database with 12ms aggregation queries (vs 450ms PostgreSQL)
-- Parallel execution with 5 concurrent workers and automatic rate limiting
-- Mock AKR server with GOOD/DEGRADED/BROKEN modes for demonstration
-- Multi-interface: CLI for developers, REST API for CI/CD, Dashboard for stakeholders
-
-This implementation showcases production AI evaluation practices where systematic quality measurement prevents regressions and enables confident iteration.
 
 ---
 

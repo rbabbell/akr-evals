@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document explains the key architectural decisions and technical trade-offs made in building a production AI evaluation infrastructure. These patterns emerged from the real challenge of preventing AI quality regressions in a production knowledge routing system serving 200+ team members.
+This document explains the key architectural decisions and technical trade-offs in this reference implementation of an AI evaluation infrastructure.
 
 ---
 
@@ -35,8 +35,6 @@ The README diagram illustrates:
 - ❌ Miss semantic correctness (paraphrases scored low)
 - ❌ Don't capture answer completeness or helpfulness
 
-**Production Impact:** Detected 15% quality regression in architecture questions that passed all rule-based tests but had incomplete answers.
-
 **Implementation Details:**
 ```python
 class JudgeEvaluation(BaseModel):
@@ -65,7 +63,7 @@ class JudgeEvaluation(BaseModel):
 - **Export-friendly**: Easy to share results as parquet files
 - **SQL interface**: Familiar query language, no new learning curve
 
-**Benchmarks (Real Production Data):**
+**Benchmarks:**
 ```
 Query: Category-level pass rate aggregation
 - DuckDB: 12ms
@@ -119,7 +117,6 @@ For each question, include:
 **Human Validation Results:**
 - 92% of generated questions were realistic
 - 8% required rewording or replacement
-- Final dataset quality: 4.2/5.0 average (engineer survey)
 
 ---
 
@@ -166,10 +163,10 @@ composite_score = (
 ```
 
 **Why This Weighting:**
-- Answer quality (40%) most critical to users
-- Routing (30%) determines user experience (docs vs humans)
-- Entity extraction (20%) shows information extraction capability
-- Latency (10%) important but users tolerate reasonable delays
+- Answer quality (60%) most critical to users
+- Routing (20%) determines user experience (docs vs humans)
+- Entity extraction (15%) shows information extraction capability
+- Latency (5%) important but users tolerate reasonable delays
 
 ---
 
@@ -247,7 +244,7 @@ results = await asyncio.gather(*[
 **Performance:**
 - 10 cases: 30 seconds
 - 150 cases: 2-3 minutes
-- Cost: $0.48 for full suite (GPT-4o-mini)
+- Cost: $0.48 for full suite (GPT-4o as judge)
 
 ---
 
@@ -259,7 +256,7 @@ results = await asyncio.gather(*[
 - **Portability**: Demo evaluation without full AKR infrastructure
 - **Controlled testing**: Simulate specific failure modes
 - **Onboarding**: New team members can understand evaluation without AKR context
-- **Regression simulation**: Show what 96% → 25% regression looks like
+- **Regression simulation**: Show what a 96% → 70% regression looks like
 
 **Mock Modes:**
 
@@ -347,15 +344,15 @@ results = await asyncio.gather(*[
 
 ### What Worked Well
 
-1. **LLM-as-Judge**: Caught 3 regressions that passed rule-based tests
-2. **Statistical tests**: Prevented 2 false alarms from random LLM variation
+1. **LLM-as-Judge**: Catches regressions that pass rule-based tests
+2. **Statistical tests**: Separate real regressions from random LLM variation
 3. **Fast feedback**: 30s iteration enabled prompt experimentation
 4. **DuckDB**: 12ms queries made dashboard responsive
 5. **Synthetic data**: Generated 150 realistic cases in 2 days
 
 ### What I'd Do Differently
 
-1. **Earlier cost tracking**: Discovered GPT-4o-mini later; could have saved $500+
+1. **Earlier cost tracking**: Compare judge models early; the cheaper model was good enough
 2. **Versioned prompts**: LLM judge prompt changes caused inconsistent scoring
 3. **More test categories**: 5 categories missed some edge cases
 4. **Streaming results**: Waiting 2-3 minutes for full evaluation feels slow
@@ -371,7 +368,7 @@ results = await asyncio.gather(*[
 
 ---
 
-## Production Deployment
+## Deployment
 
 ### CI/CD Integration
 
@@ -424,8 +421,8 @@ jobs:
 **Cost Optimization:**
 - gpt-4o-mini provides 90% agreement with GPT-4 at ~10x lower cost
 - Model comparison: gpt-4o (balanced), gpt-4o-mini (cost-optimized), GPT-4 (legacy expensive)
-- Monthly operating cost: <$15 for production usage (10 evaluations/day with cost-optimized models)
+- Monthly operating cost: <$15 at 10 evaluations a day with cost-optimized models
 
 ---
 
-This architecture delivered a production AI evaluation system that prevented $200K+ in productivity losses while maintaining minimal operating costs (<$15/month in LLM API costs for 10 evaluations/day with cost-optimized models). The key insight: AI quality measurement requires combining rule-based metrics with LLM-as-Judge evaluation, proven with statistical significance testing.
+The key insight: AI quality measurement requires combining rule-based metrics with LLM-as-Judge evaluation, proven with statistical significance testing.
